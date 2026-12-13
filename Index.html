@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emerge Labs — Studio Portal & Public Devlogs</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            emerge: {
+              navy: '#0B192C',
+              deep: '#07101D',
+              slate: '#1E3A5F',
+              blue: '#1D70B8',
+              cyan: '#2A9DF4',
+              orange: '#F97316',
+              amber: '#FBBF24',
+              light: '#F4F7FA',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F4F7FA;
+      color: #0B192C;
+      font-family: 'Inter', sans-serif;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .brand-gradient-text {
+      background: linear-gradient(135deg, #2A9DF4 0%, #F97316 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .orange-cta {
+      background: linear-gradient(135deg, #F97316 0%, #F59E0B 100%);
+    }
+    .orange-cta:hover {
+      background: linear-gradient(135deg, #EA580C 0%, #D97706 100%);
+    }
+    .blue-cta {
+      background: linear-gradient(135deg, #1D70B8 0%, #2A9DF4 100%);
+    }
+    .blue-cta:hover {
+      background: linear-gradient(135deg, #165994 0%, #1D85D4 100%);
+    }
+    .glass-dark {
+      background: rgba(11, 25, 44, 0.85);
+      backdrop-filter: blur(12px);
+    }
+    @media (pointer: coarse) { input, select, textarea { font-size: 16px !important; } }
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F4F7FA;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerge-cyan selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <!-- ===================================================================== -->
+  <!-- ===================================================================== -->
+  
+
+  <!-- ===================================================================== -->
+  <!-- MAIN NAVIGATION BAR                                                   -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-emerge-navy/95 backdrop-blur-md border-b border-slate-800 shadow-lg text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between py-3 gap-4">
+
+        <!-- Brand Logo (Custom PNG Support + Crisp Geometric Emblem & HTML Wordmark) -->
+        <button onclick="switchTab('devlogs')" class="flex items-center gap-3 text-left group focus:outline-none">
+          <div id="navbar-logo-container" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700/80 shadow-md flex items-center justify-center p-1.5 transition-transform duration-200 group-hover:scale-105 overflow-hidden">
+            <!-- Default Crisp Geometric Mark (Replaced automatically if user uploads custom transparent PNG in Team Hub) -->
+            <svg viewBox="0 0 64 64" class="w-full h-full drop-shadow-[0_0_8px_rgba(42,157,244,0.35)]" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="navBlue" x1="8" y1="54" x2="46" y2="16" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#1D70B8"/>
+                  <stop offset="100%" stop-color="#2A9DF4"/>
+                </linearGradient>
+                <linearGradient id="navOrange" x1="28" y1="38" x2="56" y2="10" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#F97316"/>
+                  <stop offset="100%" stop-color="#FBBF24"/>
+                </linearGradient>
+              </defs>
+              <path d="M46 14C40 9 32 7 24 9C12 12 5 24 8 36C11 48 23 56 35 53C45 50 52 42 54 33" stroke="url(#navBlue)" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="16" cy="35" r="4.5" fill="#2A9DF4"/>
+              <circle cx="25" cy="44" r="4" fill="#1D70B8"/>
+              <path d="M16 35L36 21" stroke="url(#navBlue)" stroke-width="4" stroke-linecap="round"/>
+              <path d="M25 44L44 25" stroke="url(#navBlue)" stroke-width="4" stroke-linecap="round"/>
+              <path d="M32 33L50 15" stroke="url(#navOrange)" stroke-width="5" stroke-linecap="round"/>
+              <path d="M38 14H51V27" stroke="url(#navOrange)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-baseline gap-1.5">
+              <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-white leading-none">EMERGE</span>
+              <span class="font-display font-bold text-xs sm:text-sm tracking-[0.22em] text-emerge-cyan leading-none">LABS</span>
+            </div>
+            <p class="text-[11px] font-medium text-slate-400 mt-1">@EmergeLabs • Studio Portal</p>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center gap-1.5 bg-slate-900/90 p-1.5 rounded-xl border border-slate-800">
+          <button id="nav-devlogs" onclick="switchTab('devlogs')" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 bg-emerge-blue text-white shadow-sm">
+            <i class="fa-solid fa-newspaper text-xs"></i>
+            <span>Devlog</span>
+          </button>
+          <button id="nav-roadmap" onclick="switchTab('roadmap')" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-300 hover:text-white">
+            <i class="fa-solid fa-compass text-xs"></i>
+            <span>Request Access</span>
+          </button>
+          <button id="nav-team" onclick="handleTeamTabClick()" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-300 hover:text-white relative">
+            <i id="team-tab-icon" class="fa-solid fa-lock text-xs text-emerge-orange"></i>
+            <span>Team Hub</span>
+            <span id="pending-apps-nav-badge" class="hidden px-1.5 py-0.5 rounded-full bg-emerge-orange text-white text-[10px] font-bold">0</span>
+          </button>
+        </nav>
+
+        <!-- Right Auth & Gmail Controls -->
+        <div id="auth-controls" class="flex items-center gap-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Bar -->
+      <div class="flex md:hidden items-center gap-1.5 pb-3 overflow-x-auto">
+        <button id="m-nav-devlogs" onclick="switchTab('devlogs')" class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 bg-emerge-blue text-white shadow-sm whitespace-nowrap">
+          <i class="fa-solid fa-newspaper"></i> Devlog
+        </button>
+        <button id="m-nav-roadmap" onclick="switchTab('roadmap')" class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 bg-slate-800 text-slate-300 whitespace-nowrap">
+          <i class="fa-solid fa-compass"></i> Request Access
+        </button>
+        <button id="m-nav-team" onclick="handleTeamTabClick()" class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 bg-slate-800 text-slate-300 whitespace-nowrap">
+          <i id="m-team-tab-icon" class="fa-solid fa-lock text-emerge-orange"></i> Team Hub
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT                                                          -->
+  <!-- ===================================================================== -->
+  <main class="flex-1">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: PUBLIC DEVLOGS (Guest Mode + Verified Member Comments)      -->
+    <!-- =================================================================== -->
+    <section id="view-devlogs" class="block">
+
+      <!-- Hero Header -->
+      <div class="bg-emerge-navy text-white relative overflow-hidden border-b border-slate-800">
+        <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-emerge-blue/20 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 left-10 w-80 h-80 rounded-full bg-emerge-orange/15 blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 relative z-10">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+            <div class="max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-emerge-amber mb-4">
+                <span class="w-2 h-2 rounded-full bg-emerge-orange animate-pulse"></span>
+                <span>Open Public Devlogs • No Discord Required</span>
+              </div>
+              <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+                Transparent progress from <span class="brand-gradient-text">Emerge Labs</span>.
+              </h1>
+              <p class="mt-3 sm:mt-4 text-slate-300 text-sm sm:text-base leading-relaxed">
+                Read every engine update, gameplay milestone, and art showcase right here. Verify your Gmail via automatic OTP from <span class="font-mono text-emerge-cyan text-xs">emerge.labs.dev@gmail.com</span> to upvote, comment, or apply to join our dev team.
+              </p>
+
+              <div id="hero-cta-group" class="mt-6 flex flex-wrap items-center gap-3">
+                <!-- Populated dynamically based on role -->
+              </div>
+            </div>
+
+            <!-- Live Portal Stats -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 bg-white/5 backdrop-blur-md border border-white/10 p-4 sm:p-5 rounded-2xl lg:min-w-[360px]">
+              <div class="text-center p-2">
+                <div id="stat-devlogs-count" class="font-display text-2xl sm:text-3xl font-extrabold text-white">3</div>
+                <div class="text-[11px] sm:text-xs text-slate-400 font-medium mt-1">Public Logs</div>
+              </div>
+              <div class="text-center p-2 border-x border-white/10">
+                <div id="stat-team-count" class="font-display text-2xl sm:text-3xl font-extrabold text-emerge-cyan">2</div>
+                <div class="text-[11px] sm:text-xs text-slate-400 font-medium mt-1">Core Devs</div>
+              </div>
+              <div class="text-center p-2">
+                <div id="stat-likes-count" class="font-display text-2xl sm:text-3xl font-extrabold text-emerge-amber">64</div>
+                <div class="text-[11px] sm:text-xs text-slate-400 font-medium mt-1">Upvotes</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feed Body -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Role-Specific Action Banner (Dynamic) -->
+        <div id="role-action-banner" class="mb-6"></div>
+
+        <!-- Category Filters & Search Bar -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-7">
+          <div id="category-filters" class="flex items-center gap-2 overflow-x-auto pb-1">
+            <button onclick="setCategoryFilter('All')" data-cat="All" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerge-navy text-white shadow-sm transition-all whitespace-nowrap">
+              All Updates
+            </button>
+            <button onclick="setCategoryFilter('Engine')" data-cat="Engine" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80 transition-all whitespace-nowrap">
+              Engine
+            </button>
+            <button onclick="setCategoryFilter('Gameplay')" data-cat="Gameplay" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80 transition-all whitespace-nowrap">
+              Gameplay
+            </button>
+            <button onclick="setCategoryFilter('Art & Audio')" data-cat="Art & Audio" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80 transition-all whitespace-nowrap">
+              Art & Audio
+            </button>
+            <button onclick="setCategoryFilter('Studio News')" data-cat="Studio News" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80 transition-all whitespace-nowrap">
+              Studio News
+            </button>
+          </div>
+
+          <div class="relative w-full md:w-72">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input id="devlog-search" type="text" oninput="renderDevlogs()" placeholder="Search devlogs..." class="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm text-emerge-navy placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerge-cyan focus:border-transparent" />
+          </div>
+        </div>
+
+        <!-- Devlogs Grid -->
+        <div id="devlogs-container" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+
+        <!-- Empty Search State -->
+        <div id="devlogs-empty" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200/80">
+          <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+            <i class="fa-solid fa-folder-open text-lg"></i>
+          </div>
+          <h3 class="font-display font-bold text-lg text-emerge-navy">No matching devlogs found</h3>
+          <p class="text-sm text-slate-500 mt-1">Try clearing your search query or switching category filters.</p>
+          <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-emerge-blue text-white text-xs font-semibold hover:bg-blue-700 transition">
+            Reset Filters
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: ROADMAP & DEVELOPER VETTING PIPELINE                        -->
+    <!-- =================================================================== -->
+    <section id="view-roadmap" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="max-w-md mx-auto mb-10 bg-white rounded-2xl border border-slate-200 shadow-md overflow-hidden">
+        <div class="bg-emerge-navy text-white p-6">
+          <h2 class="font-display text-xl font-extrabold">Request access</h2>
+          <p class="text-xs text-slate-300 mt-1">New here or signing back in: enter your email and we’ll send a 6-digit code.</p>
+        </div>
+        <div id="auth-step-credentials" class="p-6">
+          <form onsubmit="handleAuthStep1(event)" class="space-y-4">
+            <label class="block text-xs font-bold text-slate-700">Gmail / email address
+              <input id="auth-email" type="email" required placeholder="yourname@gmail.com" class="mt-1 w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerge-blue" /></label>
+            <label class="block text-xs font-bold text-slate-700">Account type
+              <select id="auth-type" class="mt-1 w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerge-blue">
+                <option value="member">Normal account (member)</option>
+                <option value="developer">Developer account (needs approval)</option>
+              </select></label>
+            <label class="block text-xs font-bold text-slate-700">Display name (optional)
+              <input id="auth-name" type="text" maxlength="40" class="mt-1 w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerge-blue" /></label>
+            <button type="submit" class="w-full orange-cta text-white font-bold text-sm py-3 rounded-xl shadow-md">Send 6-digit code</button>
+          </form>
+        </div>
+        <div id="auth-step-otp" class="hidden p-6 space-y-4">
+          <p class="text-xs text-slate-700">Code created for <b id="otp-target-email"></b>.</p>
+          <form onsubmit="handleVerifyOtp(event)" class="space-y-3">
+            <input id="otp-input-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required aria-label="6-digit code" placeholder="000000" class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerge-blue text-center font-mono font-bold tracking-[0.4em]" />
+            <p id="otp-error-msg" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 px-3 py-2 rounded-lg"></p>
+            <div class="flex gap-2">
+              <button type="button" onclick="backToAuthStep1()" class="px-4 py-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Back</button>
+              <button type="submit" class="flex-1 blue-cta text-white font-bold text-sm py-3 rounded-xl">Verify email</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="max-w-3xl mb-8">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerge-orange">Studio Roadmap & Recruitment</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-emerge-navy mt-1">Production Milestones & Joining Emerge Labs</h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed">
+          Follow our production phases below or request a developer account above.
+        </p>
+      </div>
+
+      <!-- 3 Roadmap Phase Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-emerald-500"></div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">Completed</span>
+            <span class="text-xs font-semibold text-slate-400">Phase 01</span>
+          </div>
+          <h3 class="font-display font-bold text-lg text-emerge-navy">Core Architecture & Netcode</h3>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+            Built zero-allocation event queues, deterministic movement physics, and our modular rendering pipeline.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border-2 border-emerge-blue/40 shadow-md relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1.5 blue-cta"></div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-emerge-blue text-xs font-bold flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerge-blue animate-ping"></span> Active Sprint
+            </span>
+            <span class="text-xs font-semibold text-slate-400">Phase 02</span>
+          </div>
+          <h3 class="font-display font-bold text-lg text-emerge-navy">Vertical Slice & Combat Loop</h3>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+            Polishing enemy AI behaviors, high-contrast HUD cues, and adaptive combat audio stems.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1.5 orange-cta"></div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-2.5 py-1 rounded-lg bg-orange-50 text-emerge-orange text-xs font-bold">Upcoming</span>
+            <span class="text-xs font-semibold text-slate-400">Phase 03</span>
+          </div>
+          <h3 class="font-display font-bold text-lg text-emerge-navy">Public Playtest & Beta</h3>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+            Opening community demo builds directly on this portal with live feedback threads and patch notes.
+          </p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: PRIVATE TEAM HUB (Restricted to 'founder' & 'developer')    -->
+    <!-- =================================================================== -->
+    <section id="view-team" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 mb-6">
+        <h2 class="font-display font-bold text-lg text-emerge-navy">Your account</h2>
+        <div id="account-status" class="text-sm text-slate-700 mt-2 space-y-1"></div>
+      </div>
+      <div id="staff-tools">
+      <!-- Team Hub Header Banner -->
+      <div class="bg-emerge-navy text-white rounded-2xl p-6 sm:p-7 mb-8 shadow-lg relative overflow-hidden border border-slate-800">
+        <div class="absolute right-0 top-0 bottom-0 w-1/3 bg-gradient-to-l from-emerge-blue/25 to-transparent pointer-events-none"></div>
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerge-orange/20 border border-emerge-orange/40 text-emerge-amber text-xs font-bold">
+                <i class="fa-solid fa-shield-halved"></i> RESTRICTED STUDIO WORKSPACE
+              </span>
+              <span id="team-hub-role-tag" class="px-2.5 py-1 rounded-md bg-emerge-blue/30 text-emerge-cyan text-xs font-bold uppercase">
+                Founder Access
+              </span>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold">Emerge Labs Operations & Vetting Hub</h2>
+            <p class="text-slate-300 text-sm mt-1">Publish devlogs, approve developer requests, and coordinate sprints.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="openLogoSettingsModal()" class="bg-white/10 hover:bg-white/20 border border-white/15 text-white font-semibold text-xs sm:text-sm px-4 py-3 rounded-xl transition flex items-center gap-2">
+              <i class="fa-solid fa-image text-emerge-cyan"></i>
+              <span>Navbar Logo PNG</span>
+            </button>
+            <button onclick="openComposerModal()" class="orange-cta text-white font-bold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-lg shadow-orange-500/20 transition flex items-center gap-2">
+              <i class="fa-solid fa-pen-to-square"></i>
+              <span>Publish Public Devlog</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PILLAR 4A: DEVELOPER APPLICATIONS & MAGIC CODE GENERATOR -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden mb-8">
+        <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-slate-50 to-orange-50/30">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl orange-cta text-white flex items-center justify-center shadow-sm shrink-0">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="font-display font-bold text-lg text-emerge-navy">Pending Applications</h3>
+                <span id="pending-apps-count-pill" class="px-2.5 py-0.5 rounded-full bg-orange-100 text-emerge-orange text-xs font-bold">0 Pending</span>
+              </div>
+              <p class="text-xs text-slate-500">Approve a verified applicant to give them developer access.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="applications-queue-container" class="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- PILLAR 4D: MEETING SCHEDULES, NOTES & SPRINT BOARD -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left Column: Meeting Schedules & Pinned Scratchpad -->
+        <div class="lg:col-span-5 space-y-6">
+
+          <!-- Meeting Schedules -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-blue-50 text-emerge-blue flex items-center justify-center">
+                  <i class="fa-solid fa-calendar-days"></i>
+                </div>
+                <div>
+                  <h3 class="font-display font-bold text-base text-emerge-navy">Meeting Schedules</h3>
+                  <p class="text-xs text-slate-500">Internal syncs & build reviews</p>
+                </div>
+              </div>
+              <button onclick="toggleMeetingForm()" class="px-3 py-1.5 rounded-lg bg-emerge-blue text-white text-xs font-semibold hover:bg-blue-700 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-plus"></i> Add
+              </button>
+            </div>
+
+            <form id="add-meeting-form" onsubmit="handleAddMeeting(event)" class="hidden p-4 bg-slate-50 border-b border-slate-200/80 space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Meeting Title</label>
+                <input id="meeting-title" type="text" required placeholder="e.g., Weekly Shader & Combat Review" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerge-cyan" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+                  <input id="meeting-date" type="date" required class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerge-cyan" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Time</label>
+                  <input id="meeting-time" type="time" required value="19:30" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerge-cyan" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Agenda / Notes</label>
+                <input id="meeting-agenda" type="text" required placeholder="Review candidate interviews & v0.4 build" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerge-cyan" />
+              </div>
+              <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="toggleMeetingForm()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200">Cancel</button>
+                <button type="submit" class="px-4 py-1.5 rounded-lg bg-emerge-navy text-white text-xs font-semibold hover:bg-emerge-slate">Save Meeting</button>
+              </div>
+            </form>
+
+            <div id="meetings-list" class="p-5 space-y-3"></div>
+          </div>
+
+          <!-- Pinned Scratchpad -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-orange-50 text-emerge-orange flex items-center justify-center">
+                  <i class="fa-solid fa-thumbtack"></i>
+                </div>
+                <div>
+                  <h3 class="font-display font-bold text-base text-emerge-navy">Pinned Team Scratchpad</h3>
+                  <p class="text-xs text-slate-500">Auto-saved internal links & reminders</p>
+                </div>
+              </div>
+              <span id="notes-saved-badge" class="text-[11px] font-medium text-emerald-600 opacity-0 transition-opacity">Saved</span>
+            </div>
+            <textarea id="team-scratchpad" oninput="saveScratchpad()" rows="5" class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerge-orange focus:bg-white transition"></textarea>
+          </div>
+        </div>
+
+        <!-- Right Column: Sprint Plans & Task Board -->
+        <div class="lg:col-span-7">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-emerge-navy text-emerge-amber flex items-center justify-center">
+                  <i class="fa-solid fa-list-check"></i>
+                </div>
+                <div>
+                  <h3 class="font-display font-bold text-base text-emerge-navy">Sprint Plans & Task Board</h3>
+                  <p class="text-xs text-slate-500">Click status badges to cycle To Do → In Progress → Done</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl">
+                <div class="w-20 h-2 bg-slate-200 rounded-full overflow-hidden">
+                  <div id="sprint-progress-bar" class="h-full blue-cta transition-all duration-300" style="width: 25%"></div>
+                </div>
+                <span id="sprint-progress-text" class="text-xs font-bold text-emerge-navy">25%</span>
+              </div>
+            </div>
+
+            <form onsubmit="handleAddTask(event)" class="p-4 bg-slate-50/80 border-b border-slate-200/80 flex flex-col sm:flex-row gap-2.5">
+              <input id="new-task-title" type="text" required placeholder="Add a new sprint deliverable..." class="flex-1 px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerge-cyan" />
+              <select id="new-task-assignee" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700"></select>
+              <button type="submit" class="blue-cta text-white font-semibold text-xs sm:text-sm px-4 py-2 rounded-xl shadow-sm transition whitespace-nowrap">
+                + Add Task
+              </button>
+            </form>
+
+            <div id="tasks-container" class="p-5 space-y-3"></div>
+          </div>
+        </div>
+
+      </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200/80 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerge-orange"></span>
+        <span class="font-display font-bold text-sm text-emerge-navy">Emerge Labs</span>
+        <span class="text-xs text-slate-400">@EmergeLabs • Automated OTP & Magic Code Portal</span>
+      </div>
+      <p class="text-xs text-slate-500">
+        Automated notifications dispatched via <span class="font-mono text-emerge-blue">emerge.labs.dev@gmail.com</span>
+      </p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: DEVLOG COMPOSER (Founders & Vetted Developers Only)          -->
+  <!-- ===================================================================== -->
+  <div id="composer-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-emerge-navy/75 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+
+      <div class="bg-emerge-navy text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg orange-cta flex items-center justify-center text-white text-sm">
+            <i class="fa-solid fa-pen-nib"></i>
+          </div>
+          <div>
+            <h3 id="composer-modal-title" class="font-display font-bold text-lg leading-tight">Publish Public Devlog</h3>
+            <p class="text-[11px] text-slate-300">Immediately visible to all guests and community members</p>
+          </div>
+        </div>
+        <button onclick="closeComposerModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300 hover:text-white transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handlePublishDevlog(event)" class="p-6 space-y-4 overflow-y-auto">
+        <input type="hidden" id="edit-devlog-id" value="" />
+
+        <label class="block text-xs font-bold text-slate-700">Date
+          <input id="post-date" type="date" required class="mt-1 w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm" /></label>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Devlog Title</label>
+          <input id="post-title" type="text" required placeholder="e.g., Devlog #04: Dynamic Emissive Shaders & Parry Timing" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerge-blue focus:bg-white" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Category</label>
+            <select id="post-category" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerge-blue">
+              <option value="Engine">Engine</option>
+              <option value="Gameplay">Gameplay</option>
+              <option value="Art & Audio">Art & Audio</option>
+              <option value="Studio News">Studio News</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Card Header Accent</label>
+            <select id="post-theme" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerge-blue">
+              <option value="blue">Electric Blue (#1D70B8 → #2A9DF4)</option>
+              <option value="orange">Vibrant Orange-Gold (#F97316 → #FBBF24)</option>
+              <option value="navy">Deep Navy (#0B192C)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Short Summary (Card Preview)</label>
+          <input id="post-summary" type="text" required placeholder="One crisp sentence summarizing this milestone..." class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerge-blue focus:bg-white" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Full Devlog Body</label>
+          <textarea id="post-content" rows="6" required placeholder="Write the full technical breakdown, patch notes, or studio update..." class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerge-blue focus:bg-white"></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-3 border-t border-slate-100">
+          <button type="button" onclick="closeComposerModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+            Cancel
+          </button>
+          <button type="submit" class="orange-cta text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow-md transition flex items-center gap-2">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span id="composer-submit-label">Publish to Public Feed</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: FULL DEVLOG READER & COMMUNITY COMMENTS                      -->
+  <!-- ===================================================================== -->
+  <div id="reader-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-emerge-navy/75 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+      <div id="reader-banner" class="p-6 sm:p-8 text-white relative">
+        <button onclick="closeReaderModal()" class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-black/25 hover:bg-black/40 flex items-center justify-center text-white transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div id="reader-meta" class="flex flex-wrap items-center gap-2 text-xs font-semibold mb-3"></div>
+        <h2 id="reader-title" class="font-display text-2xl sm:text-3xl font-extrabold leading-tight"></h2>
+        <p id="reader-author" class="text-xs sm:text-sm text-white/85 mt-2"></p>
+      </div>
+
+      <div class="p-6 sm:p-8 overflow-y-auto space-y-6">
+        <div id="reader-body" class="text-slate-700 text-sm sm:text-base leading-relaxed whitespace-pre-line"></div>
+
+        <!-- Comments Section -->
+        <div class="pt-6 border-t border-slate-200">
+          <h4 class="font-display font-bold text-base text-emerge-navy mb-4 flex items-center gap-2">
+            <i class="fa-regular fa-comments text-emerge-blue"></i>
+            <span>Community & Dev Comments (<span id="reader-comment-count">0</span>)</span>
+          </h4>
+
+          <div id="comment-form-wrapper" class="mb-5"></div>
+          <div id="reader-comments-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: CUSTOM NAVBAR LOGO PNG UPLOADER (Pillar 1 Requirement)       -->
+  <!-- ===================================================================== -->
+  <div id="logo-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-emerge-navy/75 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-emerge-navy text-white p-5 flex items-center justify-between">
+        <div>
+          <h3 class="font-display font-bold text-lg">Navbar Brand Emblem</h3>
+          <p class="text-xs text-slate-300">Upload a transparent PNG or paste an image URL</p>
+        </div>
+        <button onclick="closeLogoSettingsModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Upload Transparent Logo PNG</label>
+          <input type="file" accept="image/*" onchange="handleLogoFileUpload(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-emerge-blue hover:file:bg-blue-100 cursor-pointer" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Or Image URL</label>
+          <div class="flex gap-2">
+            <input id="custom-logo-url" type="url" placeholder="https://.../emerge-logo.png" class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerge-blue" />
+            <button type="button" onclick="applyCustomLogoUrl()" class="px-3.5 py-2 rounded-xl bg-emerge-blue text-white text-xs font-bold hover:bg-blue-700">Apply</button>
+          </div>
+        </div>
+        <div class="pt-2 flex justify-between items-center border-t border-slate-100">
+          <button type="button" onclick="resetNavbarLogo()" class="text-xs font-semibold text-slate-500 hover:text-red-600">Reset to Geometric Emblem</button>
+          <button type="button" onclick="closeLogoSettingsModal()" class="px-4 py-2 rounded-xl bg-emerge-navy text-white text-xs font-bold">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ===================================================================== -->
+  
+
+  <script>
+    // =========================================================================
+    // STORAGE KEYS & INITIAL SEED DATA
+    // =========================================================================
+    const KEYS = {
+      USERS: 'emerge_v3_users',
+      SESSION: 'emerge_v3_session',
+      DEVLOGS: 'emerge_v3_devlogs',
+      APPLICATIONS: 'emerge_v3_applications',
+      MEETINGS: 'emerge_v3_meetings',
+      TASKS: 'emerge_v3_tasks',
+      NOTES: 'emerge_v3_notes',
+      EMAILS: 'emerge_v3_emails',
+      LOGO: 'emerge_v3_custom_logo',
+    };
+
+    // EmailJS: paste your keys here to send real emails.
+    // Template variables: to_email, code, user_id, account_type, reply_to
+    const EMAILJS = { serviceId: 'service_1retahs', templateId: 'template_tzdviin', publicKey: '6xnX1xIt0FTqUePwy' };
+    const CONTACT_EMAIL = 'emerge.labs.dev@gmail.com';
+    // Verified emails in this list become founders (they can approve developers).
+    const FOUNDER_EMAILS = [CONTACT_EMAIL];
+    // PRODUCTION: accounts, codes, roles, approvals and posts must live on a server/database.
+    // Browser storage is per-device and can be edited by anyone using that browser.
+    const DEFAULT_USERS = [], DEFAULT_DEVLOGS = [], DEFAULT_APPLICATIONS = [];
+    const DEFAULT_MEETINGS = [], DEFAULT_TASKS = [], DEFAULT_NOTES = '', DEFAULT_EMAILS = [];
+
+    // Load or initialize state
+    let users = JSON.parse(localStorage.getItem(KEYS.USERS)) || JSON.parse(JSON.stringify(DEFAULT_USERS));
+    let currentUser = JSON.parse(localStorage.getItem(KEYS.SESSION)) || null;
+    let devlogs = JSON.parse(localStorage.getItem(KEYS.DEVLOGS)) || JSON.parse(JSON.stringify(DEFAULT_DEVLOGS));
+    let applications = JSON.parse(localStorage.getItem(KEYS.APPLICATIONS)) || JSON.parse(JSON.stringify(DEFAULT_APPLICATIONS));
+    let meetings = JSON.parse(localStorage.getItem(KEYS.MEETINGS)) || JSON.parse(JSON.stringify(DEFAULT_MEETINGS));
+    let tasks = JSON.parse(localStorage.getItem(KEYS.TASKS)) || JSON.parse(JSON.stringify(DEFAULT_TASKS));
+    let scratchpad = localStorage.getItem(KEYS.NOTES) ?? DEFAULT_NOTES;
+    let emails = JSON.parse(localStorage.getItem(KEYS.EMAILS)) || JSON.parse(JSON.stringify(DEFAULT_EMAILS));
+    let customLogoData = localStorage.getItem(KEYS.LOGO) || '';
+
+    // Ephemeral OTP session state
+    let pendingAuthPayload = null;
+    let activeTab = 'devlogs';
+    let activeCategory = 'All';
+    let activeReaderPostId = null;
+
+    function persistState() {
+      localStorage.setItem(KEYS.USERS, JSON.stringify(users));
+      localStorage.setItem(KEYS.SESSION, JSON.stringify(currentUser));
+      localStorage.setItem(KEYS.DEVLOGS, JSON.stringify(devlogs));
+      localStorage.setItem(KEYS.APPLICATIONS, JSON.stringify(applications));
+      localStorage.setItem(KEYS.MEETINGS, JSON.stringify(meetings));
+      localStorage.setItem(KEYS.TASKS, JSON.stringify(tasks));
+      localStorage.setItem(KEYS.NOTES, scratchpad);
+      localStorage.setItem(KEYS.EMAILS, JSON.stringify(emails));
+      if (customLogoData) {
+        localStorage.setItem(KEYS.LOGO, customLogoData);
+      } else {
+        localStorage.removeItem(KEYS.LOGO);
+      }
+    }
+
+    // =========================================================================
+    // TOAST
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const borderMap = {
+        success: 'border-emerald-400',
+        orange: 'border-emerge-orange',
+        info: 'border-emerge-cyan',
+        error: 'border-red-400'
+      };
+      const iconMap = {
+        success: 'fa-circle-check text-emerald-400',
+        orange: 'fa-bolt text-emerge-amber',
+        info: 'fa-envelope-open-text text-emerge-cyan',
+        error: 'fa-triangle-exclamation text-red-400'
+      };
+
+      toast.className = `pointer-events-auto bg-emerge-navy text-white border-l-4 ${borderMap[type] || borderMap.info} px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm font-medium flex items-center gap-3 transition-all duration-300 transform translate-y-2 opacity-0`;
+      toast.innerHTML = `<i class="fa-solid ${iconMap[type] || iconMap.info}"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+
+
+
+
+
+
+    // =========================================================================
+    // CUSTOM NAVBAR LOGO PNG SUPPORT (Pillar 1)
+    // =========================================================================
+    function renderNavbarLogo() {
+      const container = document.getElementById('navbar-logo-container');
+      if (customLogoData) {
+        container.innerHTML = `<img src="${escapeHtml(customLogoData)}" alt="Emerge Labs Logo" class="w-full h-full object-contain drop-shadow-[0_0_6px_rgba(249,115,22,0.4)]" onerror="resetNavbarLogo()" />`;
+      } else {
+        container.innerHTML = `
+          <svg viewBox="0 0 64 64" class="w-full h-full drop-shadow-[0_0_8px_rgba(42,157,244,0.35)]" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="navBlue" x1="8" y1="54" x2="46" y2="16" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#1D70B8"/>
+                <stop offset="100%" stop-color="#2A9DF4"/>
+              </linearGradient>
+              <linearGradient id="navOrange" x1="28" y1="38" x2="56" y2="10" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F97316"/>
+                <stop offset="100%" stop-color="#FBBF24"/>
+              </linearGradient>
+            </defs>
+            <path d="M46 14C40 9 32 7 24 9C12 12 5 24 8 36C11 48 23 56 35 53C45 50 52 42 54 33" stroke="url(#navBlue)" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="16" cy="35" r="4.5" fill="#2A9DF4"/>
+            <circle cx="25" cy="44" r="4" fill="#1D70B8"/>
+            <path d="M16 35L36 21" stroke="url(#navBlue)" stroke-width="4" stroke-linecap="round"/>
+            <path d="M25 44L44 25" stroke="url(#navBlue)" stroke-width="4" stroke-linecap="round"/>
+            <path d="M32 33L50 15" stroke="url(#navOrange)" stroke-width="5" stroke-linecap="round"/>
+            <path d="M38 14H51V27" stroke="url(#navOrange)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        `;
+      }
+    }
+
+    function openLogoSettingsModal() {
+      const m = document.getElementById('logo-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeLogoSettingsModal() {
+      const m = document.getElementById('logo-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function handleLogoFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        customLogoData = evt.target.result;
+        persistState();
+        renderNavbarLogo();
+        showToast('Custom navbar logo applied!', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyCustomLogoUrl() {
+      const url = document.getElementById('custom-logo-url').value.trim();
+      if (!url) return;
+      customLogoData = url;
+      persistState();
+      renderNavbarLogo();
+      showToast('Custom logo URL applied!', 'success');
+    }
+
+    function resetNavbarLogo() {
+      customLogoData = '';
+      persistState();
+      renderNavbarLogo();
+      showToast('Reverted to default geometric emblem.', 'info');
+    }
+
+    // =========================================================================
+
+    // =========================================================================
+    // NAVIGATION & ACCESS CONTROL
+    // =========================================================================
+    function isStaff() {
+      return currentUser && (currentUser.role === 'founder' || currentUser.role === 'developer');
+    }
+
+    function handleTeamTabClick() {
+      if (!currentUser) { showToast('Verify your email to open Team Hub.', 'orange'); openAuthModal(); return; }
+      switchTab('team');
+    }
+
+    function switchTab(tab) {
+      if (tab === 'team' && !currentUser) {
+        handleTeamTabClick();
+        return;
+      }
+
+      activeTab = tab;
+      ['devlogs', 'roadmap', 'team'].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`nav-${t}`);
+        const mBtn = document.getElementById(`m-nav-${t}`);
+
+        if (t === tab) {
+          view.classList.remove('hidden');
+          if (btn) {
+            btn.classList.add('bg-emerge-blue', 'text-white', 'shadow-sm');
+            btn.classList.remove('text-slate-300');
+          }
+          if (mBtn) {
+            mBtn.classList.add('bg-emerge-blue', 'text-white', 'shadow-sm');
+            mBtn.classList.remove('bg-slate-800', 'text-slate-300');
+          }
+        } else {
+          view.classList.add('hidden');
+          if (btn) {
+            btn.classList.remove('bg-emerge-blue', 'text-white', 'shadow-sm');
+            btn.classList.add('text-slate-300');
+          }
+          if (mBtn) {
+            mBtn.classList.remove('bg-emerge-blue', 'text-white', 'shadow-sm');
+            mBtn.classList.add('bg-slate-800', 'text-slate-300');
+          }
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // ACCOUNTS, EMAIL CODE VERIFICATION & DEVELOPER APPROVAL
+    // =========================================================================
+    function newId() {
+      if (crypto.randomUUID) return crypto.randomUUID();
+      // Fallback for non-HTTPS pages, where randomUUID is unavailable
+      return '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c =>
+        (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
+    }
+    const emailReady = () => !Object.values(EMAILJS).some(v => v.startsWith('YOUR_'));
+
+    async function sendVerificationEmail(email, code, userId, accountType) {
+      if (!emailReady()) throw new Error('EmailJS keys are missing');
+      // Calls the EmailJS REST API directly, so no extra library has to load
+      const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ service_id: EMAILJS.serviceId, template_id: EMAILJS.templateId, user_id: EMAILJS.publicKey,
+          template_params: { to_email: email, code, user_id: userId, account_type: accountType, reply_to: CONTACT_EMAIL } })
+      });
+      if (!res.ok) throw new Error(await res.text());
+    }
+
+    function openAuthModal() { switchTab('roadmap'); backToAuthStep1(); document.getElementById('auth-email').focus(); }
+    function openVettingModal() {
+      openAuthModal();
+      document.getElementById('auth-type').value = 'developer';
+      if (currentUser) document.getElementById('auth-email').value = currentUser.email;
+    }
+    function backToAuthStep1() {
+      document.getElementById('auth-step-otp').classList.add('hidden');
+      document.getElementById('auth-step-credentials').classList.remove('hidden');
+    }
+
+    function addApplication(user) {
+      if (user.role !== 'member' || applications.some(a => a.userId === user.id)) return;
+      applications.unshift({ id: newId(), userId: user.id, userEmail: user.email,
+        requestedRole: 'developer', status: 'pending', submittedAt: new Date().toLocaleDateString() });
+    }
+
+    async function handleAuthStep1(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim().toLowerCase();
+      const type = document.getElementById('auth-type').value;
+      const button = e.submitter;
+      let user = users.find(u => u.email === email);
+      if (!user) {
+        user = { id: newId(), email, role: 'member', verified: false,
+          name: document.getElementById('auth-name').value.trim() || email.split('@')[0] };
+        users.push(user);
+      }
+      // Unverified accounts are queued right away; verified ones only after the code check
+      if (type === 'developer' && !user.verified) addApplication(user);
+      persistState();
+
+      const code = String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000);
+      pendingAuthPayload = { userId: user.id, type, code, expires: Date.now() + 5 * 60000 };
+      button.disabled = true;
+      try {
+        await sendVerificationEmail(email, code, user.id, type);
+      } catch (err) {
+        console.error(err);
+        showToast('Email not sent: ' + (err.text || err.message || 'unknown error'), 'error');
+        return;
+      } finally { button.disabled = false; }
+
+      document.getElementById('otp-target-email').textContent = email;
+      document.getElementById('otp-input-code').value = '';
+      document.getElementById('otp-error-msg').classList.add('hidden');
+      document.getElementById('auth-step-credentials').classList.add('hidden');
+      document.getElementById('auth-step-otp').classList.remove('hidden');
+      renderApplicationsQueue();
+    }
+
+    function handleVerifyOtp(e) {
+      e.preventDefault();
+      if (!pendingAuthPayload) return;
+      const { userId, type, code, expires } = pendingAuthPayload;
+      const entered = document.getElementById('otp-input-code').value.trim();
+      if (entered !== code || Date.now() > expires) {
+        const err = document.getElementById('otp-error-msg');
+        err.textContent = entered !== code ? 'That code doesn’t match. Your account is still unverified.' : 'That code has expired. Tap Back and send a new one.';
+        err.classList.remove('hidden');
+        return;
+      }
+      const user = users.find(u => u.id === userId);
+      user.verified = true;
+      if (FOUNDER_EMAILS.includes(user.email)) {
+        user.role = 'founder';
+        applications = applications.filter(a => a.userId !== user.id);
+      } else if (type === 'developer') addApplication(user);
+      currentUser = { ...user };
+      pendingAuthPayload = null;
+      persistState();
+      backToAuthStep1();
+      updateAllUI();
+      switchTab('team');
+      showToast('Email verified.', 'success');
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      persistState();
+      updateAllUI();
+      if (activeTab === 'team') switchTab('devlogs');
+      showToast('Signed out.', 'info');
+    }
+
+    // PRODUCTION: approval must be checked and saved by your server, not the browser.
+    function approveApplication(appId) {
+      if (!currentUser || currentUser.role !== 'founder') return;
+      const app = applications.find(a => a.id === appId);
+      const user = app && users.find(u => u.id === app.userId);
+      if (!user || !user.verified) return;
+      user.role = 'developer';
+      applications = applications.filter(a => a.id !== appId);
+      persistState();
+      updateAllUI();
+      showToast(`${user.email} is now a developer.`, 'success');
+    }
+
+    function renderApplicationsQueue() {
+      const pending = applications.filter(a => a.status === 'pending');
+      const founder = currentUser && currentUser.role === 'founder';
+      document.getElementById('pending-apps-count-pill').textContent = `${pending.length} Pending`;
+      const badge = document.getElementById('pending-apps-nav-badge');
+      badge.textContent = pending.length;
+      badge.classList.toggle('hidden', !(founder && pending.length));
+      document.getElementById('applications-queue-container').innerHTML = pending.map(a => {
+        const ok = users.some(u => u.id === a.userId && u.verified);
+        return `<div class="p-4 rounded-xl border border-slate-200 bg-slate-50 text-xs space-y-1 break-all">
+          <p class="font-bold text-sm text-emerge-navy">${escapeHtml(a.userEmail)}</p>
+          <p class="font-mono">${escapeHtml(a.userId)}</p>
+          <p>Role: ${a.requestedRole} · Status: ${a.status} · Email ${ok ? 'verified' : 'not verified yet'}</p>
+          ${founder ? `<button onclick="approveApplication('${a.id}')" ${ok ? '' : 'disabled'} class="orange-cta text-white font-bold px-4 py-2 rounded-xl disabled:opacity-40">Approve</button>` : '<p>Only a founder can approve.</p>'}
+        </div>`;
+      }).join('') || '<p class="text-xs text-slate-400">No pending applications.</p>';
+    }
+
+    function renderAccount() {
+      const assignees = users.filter(u => u.role !== 'member').map(u => `<option value="${escapeHtml(u.email)}">${escapeHtml(u.email)}</option>`);
+      document.getElementById('new-task-assignee').innerHTML = assignees.join('');
+      document.getElementById('staff-tools').classList.toggle('hidden', !isStaff());
+      if (!currentUser) return;
+      const waiting = applications.some(a => a.userId === currentUser.id);
+      document.getElementById('account-status').innerHTML = `
+        <p>${escapeHtml(currentUser.email)}</p>
+        <p>Status: <b>verified ${currentUser.role}</b>${waiting ? ' (developer request pending approval)' : ''}</p>
+        <p class="break-all">System ID: <span class="font-mono text-emerge-blue select-all">${escapeHtml(currentUser.id)}</span></p>`;
+    }
+
+    // =========================================================================
+    // UI SYNCHRONIZATION ACROSS ALL ROLES
+    // =========================================================================
+    function updateAllUI() {
+      if (currentUser) {
+        const fresh = users.find(u => u.id === currentUser.id);
+        currentUser = fresh ? { ...fresh } : null;
+      }
+      const staffCount = users.filter(u => u.role !== 'member').length;
+      document.getElementById('stat-team-count').textContent = staffCount;
+
+      const authControls = document.getElementById('auth-controls');
+      const heroCtaGroup = document.getElementById('hero-cta-group');
+      const roleBanner = document.getElementById('role-action-banner');
+      const teamTabIcon = document.getElementById('team-tab-icon');
+      const mTeamTabIcon = document.getElementById('m-team-tab-icon');
+
+      if (!currentUser) {
+        // GUEST MODE UI
+        authControls.innerHTML = `
+          <button onclick="openAuthModal('signup')" class="orange-cta text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl shadow-md transition flex items-center gap-2">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Sign Up / Login</span>
+          </button>
+        `;
+
+        heroCtaGroup.innerHTML = `
+          <button onclick="openAuthModal('signup')" class="orange-cta text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-lg shadow-orange-500/20 transition flex items-center gap-2">
+            <i class="fa-solid fa-envelope-open-text"></i>
+            <span>Verify Gmail to Comment & Apply</span>
+          </button>
+          <button onclick="switchTab('roadmap')" class="bg-white/10 hover:bg-white/15 text-white border border-white/15 font-semibold text-sm px-5 py-2.5 rounded-xl transition flex items-center gap-2">
+            <i class="fa-solid fa-compass"></i>
+            <span>Request Access</span>
+          </button>
+        `;
+
+        roleBanner.innerHTML = `
+          <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-blue-50 text-emerge-blue flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-eye"></i>
+              </div>
+              <div>
+                <h3 class="font-display font-bold text-sm sm:text-base text-emerge-navy">Browsing in Guest Mode</h3>
+                <p class="text-xs text-slate-500">You can read all devlogs for free. Sign up with your Gmail (automatic OTP) to upvote, post comments, or apply to join the team.</p>
+              </div>
+            </div>
+            <button onclick="openAuthModal('signup')" class="blue-cta text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition whitespace-nowrap">
+              Create Free Account
+            </button>
+          </div>
+        `;
+
+        teamTabIcon.className = 'fa-solid fa-lock text-xs text-emerge-orange';
+        mTeamTabIcon.className = 'fa-solid fa-lock text-emerge-orange';
+      } else {
+        const staff = isStaff();
+        const roleLabel = currentUser.role === 'founder'
+          ? 'Founder'
+          : currentUser.role === 'developer'
+            ? 'Vetted Developer'
+            : 'Member';
+
+        authControls.innerHTML = `
+          <div class="flex items-center gap-2 sm:gap-2.5">
+            <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700">
+              <div class="w-6 h-6 rounded-full ${staff ? 'orange-cta' : 'blue-cta'} text-white text-xs font-bold flex items-center justify-center">
+                ${escapeHtml(currentUser.name.charAt(0).toUpperCase())}
+              </div>
+              <div class="hidden sm:block text-left leading-none">
+                <div class="text-xs font-bold text-white">${escapeHtml(currentUser.name)}</div>
+                <div class="text-[10px] font-semibold ${staff ? 'text-emerge-amber' : 'text-emerge-cyan'} mt-0.5">${roleLabel}</div>
+              </div>
+            </div>
+            <button onclick="logoutUser()" title="Sign Out" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-300 text-xs font-semibold transition">
+              <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            </button>
+          </div>
+        `;
+
+        if (staff) {
+          document.getElementById('team-hub-role-tag').textContent = roleLabel;
+          heroCtaGroup.innerHTML = `
+            <button onclick="openComposerModal()" class="orange-cta text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-lg shadow-orange-500/20 transition flex items-center gap-2">
+              <i class="fa-solid fa-pen-nib"></i>
+              <span>Publish Public Devlog</span>
+            </button>
+            <button onclick="switchTab('team')" class="bg-white/10 hover:bg-white/15 text-white border border-white/15 font-semibold text-sm px-5 py-2.5 rounded-xl transition flex items-center gap-2">
+              <i class="fa-solid fa-shield-halved text-emerge-amber"></i>
+              <span>Open Team Hub</span>
+            </button>
+          `;
+
+          roleBanner.innerHTML = `
+            <div class="bg-gradient-to-r from-emerge-navy via-emerge-slate to-emerge-blue rounded-2xl p-4 sm:p-5 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-blue-400/20">
+              <div class="flex items-center gap-3.5">
+                <div class="w-10 h-10 rounded-xl orange-cta flex items-center justify-center text-white shadow-md shrink-0">
+                  <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div>
+                  <h3 class="font-display font-bold text-base">${roleLabel} Active — Studio Controls Unlocked</h3>
+                  <p class="text-xs text-slate-200">Publish new devlogs, review developer requests, or manage team schedules.</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <button onclick="openComposerModal()" class="orange-cta text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow transition flex items-center gap-2">
+                  <i class="fa-solid fa-plus"></i><span>New Devlog</span>
+                </button>
+                <button onclick="switchTab('team')" class="bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition">
+                  Team Hub
+                </button>
+              </div>
+            </div>
+          `;
+
+          teamTabIcon.className = 'fa-solid fa-unlock text-xs text-emerald-400';
+          mTeamTabIcon.className = 'fa-solid fa-unlock text-emerald-400';
+        } else {
+          const appStatusBtnText = applications.some(a => a.userId === currentUser.id)
+            ? 'Developer Request Pending' : 'Apply for Developer Access';
+
+          heroCtaGroup.innerHTML = `
+            <button onclick="openVettingModal()" class="orange-cta text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-lg shadow-orange-500/20 transition flex items-center gap-2">
+              <i class="fa-solid fa-key"></i>
+              <span>${appStatusBtnText}</span>
+            </button>
+            <button onclick="switchTab('roadmap')" class="bg-white/10 hover:bg-white/15 text-white border border-white/15 font-semibold text-sm px-5 py-2.5 rounded-xl transition flex items-center gap-2">
+              <i class="fa-solid fa-compass"></i>
+              <span>Request Access</span>
+            </button>
+          `;
+
+          roleBanner.innerHTML = `
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-emerge-blue/30 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-emerge-blue flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div>
+                  <h3 class="font-display font-bold text-sm sm:text-base text-emerge-navy">Verified Community Member (${escapeHtml(currentUser.email)})</h3>
+                  <p class="text-xs text-slate-600">You can upvote and comment on any devlog. Want to join the dev team? Send a developer request.</p>
+                </div>
+              </div>
+              <button onclick="openVettingModal()" class="orange-cta text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition whitespace-nowrap">
+                ${appStatusBtnText}
+              </button>
+            </div>
+          `;
+
+          teamTabIcon.className = 'fa-solid fa-lock text-xs text-emerge-orange';
+          mTeamTabIcon.className = 'fa-solid fa-lock text-emerge-orange';
+        }
+      }
+
+      renderDevlogs();
+      renderApplicationsQueue();
+      renderAccount();
+      renderMeetings();
+      renderTasks();
+    }
+
+    // =========================================================================
+    // DEVLOGS FEED, UPVOTES & COMMENTS
+    // =========================================================================
+    function setCategoryFilter(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerge-navy text-white shadow-sm transition-all whitespace-nowrap';
+        } else {
+          btn.className = 'cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80 transition-all whitespace-nowrap';
+        }
+      });
+      renderDevlogs();
+    }
+
+    function resetFilters() {
+      document.getElementById('devlog-search').value = '';
+      setCategoryFilter('All');
+    }
+
+    function getThemeStyles(theme) {
+      if (theme === 'orange') {
+        return {
+          banner: 'bg-gradient-to-r from-emerge-orange to-amber-500',
+          badge: 'bg-orange-50 text-emerge-orange border-orange-200'
+        };
+      }
+      if (theme === 'navy') {
+        return {
+          banner: 'bg-gradient-to-r from-emerge-navy to-emerge-slate',
+          badge: 'bg-slate-100 text-emerge-navy border-slate-300'
+        };
+      }
+      return {
+        banner: 'bg-gradient-to-r from-emerge-blue to-emerge-cyan',
+        badge: 'bg-blue-50 text-emerge-blue border-blue-200'
+      };
+    }
+
+    function renderDevlogs() {
+      const container = document.getElementById('devlogs-container');
+      const emptyState = document.getElementById('devlogs-empty');
+      const query = (document.getElementById('devlog-search')?.value || '').toLowerCase().trim();
+
+      document.getElementById('stat-devlogs-count').textContent = devlogs.length;
+      document.getElementById('stat-likes-count').textContent = devlogs.reduce((acc, d) => acc + d.likes, 0);
+
+      const filtered = devlogs.filter(post => {
+        const matchesCat = activeCategory === 'All' || post.category === activeCategory;
+        const matchesQuery = !query ||
+          post.title.toLowerCase().includes(query) ||
+          post.summary.toLowerCase().includes(query) ||
+          post.content.toLowerCase().includes(query) ||
+          post.author.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      emptyState.querySelector('h3').textContent = devlogs.length ? 'No matching devlogs found' : 'No devlog entries published yet.';
+      emptyState.querySelector('p').classList.toggle('hidden', !devlogs.length);
+      emptyState.querySelector('button').classList.toggle('hidden', !devlogs.length);
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      const staff = isStaff();
+
+      container.innerHTML = filtered.map(post => {
+        const theme = getThemeStyles(post.theme);
+        const commentCount = post.comments ? post.comments.length : 0;
+        const hasLiked = currentUser && Array.isArray(post.likedBy) && post.likedBy.includes(currentUser.id);
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col overflow-hidden group">
+            <div class="h-2 w-full ${theme.banner}"></div>
+
+            <div class="p-6 flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded-lg border text-xs font-bold ${theme.badge}">
+                  ${escapeHtml(post.category)}
+                </span>
+                <span class="text-xs font-medium text-slate-400">${escapeHtml(post.date)}</span>
+              </div>
+
+              <h3 onclick="openReaderModal('${post.id}')" class="font-display font-bold text-lg sm:text-xl text-emerge-navy group-hover:text-emerge-blue transition cursor-pointer leading-snug">
+                ${escapeHtml(post.title)}
+              </h3>
+              <p class="text-sm text-slate-600 mt-2 line-clamp-2 leading-relaxed">
+                ${escapeHtml(post.summary)}
+              </p>
+
+              <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-7 h-7 rounded-full bg-emerge-navy text-white text-xs font-bold flex items-center justify-center">
+                    ${escapeHtml(post.author.charAt(0))}
+                  </div>
+                  <div class="leading-tight">
+                    <div class="text-xs font-bold text-emerge-navy">${escapeHtml(post.author)}</div>
+                    <div class="text-[11px] text-slate-400">${escapeHtml(post.authorRole || 'Emerge Labs Team')}</div>
+                  </div>
+                </div>
+
+                ${staff ? `
+                  <div class="flex items-center gap-1">
+                    <button onclick="openComposerModal('${post.id}')" title="Edit Devlog" class="p-2 rounded-lg text-slate-400 hover:text-emerge-blue hover:bg-blue-50 transition">
+                      <i class="fa-solid fa-pen text-xs"></i>
+                    </button>
+                    <button onclick="deleteDevlog('${post.id}')" title="Delete Devlog" class="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">
+                      <i class="fa-solid fa-trash text-xs"></i>
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <button onclick="toggleLike('${post.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${hasLiked ? 'bg-orange-100 text-emerge-orange' : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'}">
+                    <i class="fa-solid fa-arrow-up"></i>
+                    <span>${post.likes}</span>
+                  </button>
+                  <button onclick="openReaderModal('${post.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-slate-600 text-xs font-semibold transition flex items-center gap-1.5">
+                    <i class="fa-regular fa-comment"></i>
+                    <span>${commentCount}</span>
+                  </button>
+                </div>
+
+                <button onclick="openReaderModal('${post.id}')" class="text-xs font-bold text-emerge-blue hover:text-emerge-navy flex items-center gap-1 transition">
+                  <span>Read Full Log</span>
+                  <i class="fa-solid fa-arrow-right text-[11px]"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleLike(id) {
+      if (!currentUser) {
+        showToast('Verify your Gmail account to upvote devlogs!', 'info');
+        openAuthModal('signup');
+        return;
+      }
+      const post = devlogs.find(d => d.id === id);
+      if (!post) return;
+      post.likedBy = post.likedBy || [];
+      const idx = post.likedBy.indexOf(currentUser.id);
+      if (idx === -1) {
+        post.likedBy.push(currentUser.id);
+        post.likes += 1;
+      } else {
+        post.likedBy.splice(idx, 1);
+        post.likes -= 1;
+      }
+      persistState();
+      renderDevlogs();
+    }
+
+    // =========================================================================
+    // DEVLOG COMPOSER (Staff Only)
+    // =========================================================================
+    function openComposerModal(editId = null) {
+      if (!isStaff()) return;
+      const modal = document.getElementById('composer-modal');
+      const titleHeader = document.getElementById('composer-modal-title');
+      const submitLabel = document.getElementById('composer-submit-label');
+
+      if (editId) {
+        const post = devlogs.find(d => d.id === editId);
+        if (!post) return;
+        document.getElementById('edit-devlog-id').value = post.id;
+        document.getElementById('post-title').value = post.title;
+        document.getElementById('post-date').value = post.isoDate;
+        document.getElementById('post-category').value = post.category;
+        document.getElementById('post-theme').value = post.theme;
+        document.getElementById('post-summary').value = post.summary;
+        document.getElementById('post-content').value = post.content;
+        titleHeader.textContent = 'Edit Public Devlog';
+        submitLabel.textContent = 'Save Changes';
+      } else {
+        document.getElementById('edit-devlog-id').value = '';
+        document.getElementById('post-title').value = '';
+        document.getElementById('post-date').value = new Date().toLocaleDateString('en-CA');
+        document.getElementById('post-category').value = 'Engine';
+        document.getElementById('post-theme').value = 'blue';
+        document.getElementById('post-summary').value = '';
+        document.getElementById('post-content').value = '';
+        titleHeader.textContent = 'Publish Public Devlog';
+        submitLabel.textContent = 'Publish to Public Feed';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeComposerModal() {
+      const modal = document.getElementById('composer-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handlePublishDevlog(e) {
+      e.preventDefault();
+      if (!isStaff()) return;
+
+      const editId = document.getElementById('edit-devlog-id').value;
+      const title = document.getElementById('post-title').value.trim();
+      const category = document.getElementById('post-category').value;
+      const theme = document.getElementById('post-theme').value;
+      const summary = document.getElementById('post-summary').value.trim();
+      const content = document.getElementById('post-content').value.trim();
+
+      const isoDate = document.getElementById('post-date').value;
+      const date = new Date(isoDate + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+
+      if (editId) {
+        const idx = devlogs.findIndex(d => d.id === editId);
+        if (idx !== -1) {
+          devlogs[idx] = { ...devlogs[idx], title, category, theme, summary, content, date, isoDate };
+          showToast('Devlog updated!', 'success');
+        }
+      } else {
+        devlogs.unshift({
+          id: 'dl-' + Date.now(),
+          title,
+          category,
+          theme,
+          author: currentUser.name,
+          authorRole: currentUser.role === 'founder' ? 'Founder' : 'Emerge Labs Developer',
+          date, isoDate,
+          summary,
+          content,
+          likes: 1,
+          likedBy: [currentUser.id],
+          comments: []
+        });
+        showToast('Published live to the Public Devlogs feed!', 'orange');
+      }
+
+      persistState();
+      closeComposerModal();
+      renderDevlogs();
+      switchTab('devlogs');
+    }
+
+    function deleteDevlog(id) {
+      if (!isStaff()) return;
+      devlogs = devlogs.filter(d => d.id !== id);
+      persistState();
+      renderDevlogs();
+      showToast('Devlog deleted.', 'info');
+    }
+
+    // =========================================================================
+    // FULL DEVLOG READER & COMMENTS
+    // =========================================================================
+    function openReaderModal(postId) {
+      const post = devlogs.find(d => d.id === postId);
+      if (!post) return;
+      activeReaderPostId = postId;
+
+      const theme = getThemeStyles(post.theme);
+      const banner = document.getElementById('reader-banner');
+      banner.className = `p-6 sm:p-8 text-white relative ${theme.banner}`;
+
+      document.getElementById('reader-meta').innerHTML = `
+        <span class="px-2.5 py-1 rounded-lg bg-white/20 backdrop-blur-sm">${escapeHtml(post.category)}</span>
+        <span>•</span>
+        <span>${escapeHtml(post.date)}</span>
+      `;
+      document.getElementById('reader-title').textContent = post.title;
+      document.getElementById('reader-author').textContent = `Posted by ${post.author} (${post.authorRole || 'Emerge Labs'})`;
+      document.getElementById('reader-body').textContent = post.content;
+
+      renderReaderComments(post);
+
+      const modal = document.getElementById('reader-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeReaderModal() {
+      const modal = document.getElementById('reader-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeReaderPostId = null;
+    }
+
+    function renderReaderComments(post) {
+      const comments = post.comments || [];
+      document.getElementById('reader-comment-count').textContent = comments.length;
+
+      const formWrapper = document.getElementById('comment-form-wrapper');
+      if (currentUser) {
+        formWrapper.innerHTML = `
+          <form onsubmit="handleAddComment(event)" class="flex flex-col sm:flex-row gap-2.5">
+            <input id="new-comment-input" type="text" required placeholder="Comment as ${escapeHtml(currentUser.name)}..." class="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerge-blue focus:bg-white" />
+            <button type="submit" class="blue-cta text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-sm transition whitespace-nowrap">
+              Post Comment
+            </button>
+          </form>
+        `;
+      } else {
+        formWrapper.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span class="text-xs text-slate-600">Guest Mode is read-only. Verify your Gmail via OTP to join the conversation.</span>
+            <button onclick="closeReaderModal(); openAuthModal('signup');" class="px-3.5 py-2 rounded-lg bg-emerge-navy text-white text-xs font-semibold hover:bg-emerge-slate transition whitespace-nowrap">
+              Verify Gmail to Comment
+            </button>
+          </div>
+        `;
+      }
+
+      const list = document.getElementById('reader-comments-list');
+      if (comments.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-400 italic">No comments yet. Be the first to share feedback!</p>`;
+      } else {
+        list.innerHTML = comments.map(c => {
+          const badgeStyle = c.role === 'founder'
+            ? 'bg-orange-100 text-emerge-orange'
+            : c.role === 'developer'
+              ? 'bg-emerald-100 text-emerald-700'
+              : 'bg-blue-100 text-emerge-blue';
+          const badgeLabel = c.role === 'founder' ? 'Founder' : c.role === 'developer' ? 'Developer' : 'Verified Member';
+
+          return `
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-emerge-navy">${escapeHtml(c.author)}</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeStyle}">
+                    ${badgeLabel}
+                  </span>
+                </div>
+                <span class="text-[11px] text-slate-400">${escapeHtml(c.time)}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-700">${escapeHtml(c.text)}</p>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function handleAddComment(e) {
+      e.preventDefault();
+      if (!currentUser || !activeReaderPostId) return;
+      const input = document.getElementById('new-comment-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const post = devlogs.find(d => d.id === activeReaderPostId);
+      if (!post) return;
+
+      post.comments = post.comments || [];
+      post.comments.push({
+        id: 'cm-' + Date.now(),
+        author: currentUser.name,
+        role: currentUser.role,
+        text,
+        time: 'Just now'
+      });
+
+      persistState();
+      renderReaderComments(post);
+      renderDevlogs();
+      showToast('Comment posted!', 'success');
+    }
+
+    // =========================================================================
+    // TEAM HUB: MEETINGS, SPRINT BOARD & SCRATCHPAD
+    // =========================================================================
+    function toggleMeetingForm() {
+      document.getElementById('add-meeting-form').classList.toggle('hidden');
+    }
+
+    function handleAddMeeting(e) {
+      e.preventDefault();
+      meetings.unshift({
+        id: 'mt-' + Date.now(),
+        title: document.getElementById('meeting-title').value.trim(),
+        date: document.getElementById('meeting-date').value,
+        time: document.getElementById('meeting-time').value,
+        agenda: document.getElementById('meeting-agenda').value.trim()
+      });
+      persistState();
+      e.target.reset();
+      toggleMeetingForm();
+      renderMeetings();
+      showToast('Team meeting scheduled!', 'success');
+    }
+
+    function deleteMeeting(id) {
+      meetings = meetings.filter(m => m.id !== id);
+      persistState();
+      renderMeetings();
+    }
+
+    function renderMeetings() {
+      const list = document.getElementById('meetings-list');
+      if (meetings.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">No meetings scheduled.</p>`;
+        return;
+      }
+
+      list.innerHTML = meetings.map(m => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 hover:border-emerge-blue/40 transition flex items-start justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 text-xs font-bold text-emerge-blue">
+              <span>${escapeHtml(m.date)}</span>
+              <span>•</span>
+              <span>${escapeHtml(m.time)}</span>
+            </div>
+            <h4 class="font-display font-bold text-sm text-emerge-navy mt-0.5">${escapeHtml(m.title)}</h4>
+            <p class="text-xs text-slate-600 mt-1">${escapeHtml(m.agenda)}</p>
+          </div>
+          <button onclick="deleteMeeting('${m.id}')" class="text-slate-400 hover:text-red-500 p-1 transition">
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function handleAddTask(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-task-title');
+      const title = input.value.trim();
+      if (!title) return;
+
+      tasks.unshift({
+        id: 'tk-' + Date.now(),
+        title,
+        assignee: document.getElementById('new-task-assignee').value,
+        status: 'To Do'
+      });
+      persistState();
+      input.value = '';
+      renderTasks();
+      showToast('Sprint task added!', 'success');
+    }
+
+    function cycleTaskStatus(id) {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+      const order = ['To Do', 'In Progress', 'Done'];
+      task.status = order[(order.indexOf(task.status) + 1) % order.length];
+      persistState();
+      renderTasks();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      persistState();
+      renderTasks();
+    }
+
+    function renderTasks() {
+      const container = document.getElementById('tasks-container');
+      const doneCount = tasks.filter(t => t.status === 'Done').length;
+      const pct = tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0;
+      document.getElementById('sprint-progress-bar').style.width = `${pct}%`;
+      document.getElementById('sprint-progress-text').textContent = `${pct}%`;
+
+      if (tasks.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No sprint tasks yet.</p>`;
+        return;
+      }
+
+      const statusBadge = {
+        'To Do': 'bg-slate-100 text-slate-600 border-slate-200',
+        'In Progress': 'bg-orange-50 text-emerge-orange border-orange-200',
+        'Done': 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      };
+
+      container.innerHTML = tasks.map(t => `
+        <div class="p-3.5 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-50/70 transition flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button onclick="cycleTaskStatus('${t.id}')" class="w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition ${t.status === 'Done' ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 hover:border-emerge-blue text-transparent'}">
+              <i class="fa-solid fa-check text-xs"></i>
+            </button>
+            <div class="min-w-0">
+              <p class="text-sm font-semibold truncate ${t.status === 'Done' ? 'line-through text-slate-400' : 'text-emerge-navy'}">
+                ${escapeHtml(t.title)}
+              </p>
+              <span class="text-[11px] text-slate-500 font-medium">${escapeHtml(t.assignee)}</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="cycleTaskStatus('${t.id}')" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold transition ${statusBadge[t.status]}">
+              ${t.status}
+            </button>
+            <button onclick="deleteTask('${t.id}')" class="text-slate-400 hover:text-red-500 p-1.5 transition">
+              <i class="fa-solid fa-trash-can text-xs"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    let notesTimer = null;
+    function saveScratchpad() {
+      scratchpad = document.getElementById('team-scratchpad').value;
+      persistState();
+      const badge = document.getElementById('notes-saved-badge');
+      badge.classList.remove('opacity-0');
+      clearTimeout(notesTimer);
+      notesTimer = setTimeout(() => badge.classList.add('opacity-0'), 1400);
+    }
+
+    // =========================================================================
+    // HTML ESCAPING & BOOTSTRAP
+    // =========================================================================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('team-scratchpad').value = scratchpad;
+      renderNavbarLogo();
+      updateAllUI();
+    });
+  </script>
+</body>
+</html>
