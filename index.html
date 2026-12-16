@@ -281,10 +281,23 @@
       <div class="max-w-md mx-auto mb-10 bg-white rounded-2xl border border-slate-200 shadow-md overflow-hidden">
         <div class="bg-emerge-navy text-white p-6">
           <h2 class="font-display text-xl font-extrabold">Request access</h2>
-          <p class="text-xs text-slate-300 mt-1">New here or signing back in: enter your email and we’ll send a 6-digit code.</p>
+          <p class="text-xs text-slate-300 mt-1">Log in with your password, or sign up with a 6-digit code sent to your email.</p>
         </div>
         <div id="auth-step-credentials" class="p-6">
-          <form onsubmit="handleAuthStep1(event)" class="space-y-4">
+          <div class="flex gap-1 mb-4 p-1 bg-slate-100 rounded-xl text-xs font-bold">
+            <button type="button" id="tab-login" onclick="setAuthMode('login')" class="flex-1 py-2 rounded-lg">Log in</button>
+            <button type="button" id="tab-signup" onclick="setAuthMode('signup')" class="flex-1 py-2 rounded-lg">Sign up</button>
+          </div>
+          <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+            <label class="block text-xs font-bold text-slate-700">Email
+              <input id="login-email" type="email" required autocomplete="username" class="mt-1 w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerge-blue" /></label>
+            <label class="block text-xs font-bold text-slate-700">Password
+              <input id="login-password" type="password" required autocomplete="current-password" class="mt-1 w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerge-blue" /></label>
+            <p id="login-error-msg" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 px-3 py-2 rounded-lg"></p>
+            <button type="submit" class="w-full orange-cta text-white font-bold text-sm py-3 rounded-xl shadow-md">Log in</button>
+            <button type="button" onclick="handleForgot()" class="w-full text-xs font-semibold text-emerge-blue py-1">No password yet, or forgot it? Email me a code</button>
+          </form>
+          <form id="signup-form" onsubmit="handleAuthStep1(event)" class="hidden space-y-4">
             <label class="block text-xs font-bold text-slate-700">Gmail / email address
               <input id="auth-email" type="email" required placeholder="yourname@gmail.com" class="mt-1 w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerge-blue" /></label>
             <label class="block text-xs font-bold text-slate-700">Account type
@@ -305,6 +318,28 @@
             <div class="flex gap-2">
               <button type="button" onclick="backToAuthStep1()" class="px-4 py-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Back</button>
               <button type="submit" class="flex-1 blue-cta text-white font-bold text-sm py-3 rounded-xl">Verify email</button>
+            </div>
+          </form>
+        </div>
+        <div id="auth-step-password" class="hidden p-6 space-y-4">
+          <p class="text-xs text-slate-700">Email verified. Choose a password (8+ characters) so next time you can log in without a code.</p>
+          <form onsubmit="handleSetPassword(event)" class="space-y-3">
+            <input id="new-password" type="password" minlength="8" maxlength="72" required autocomplete="new-password" aria-label="New password" class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerge-blue" />
+            <p id="password-error-msg" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 px-3 py-2 rounded-lg"></p>
+            <div class="flex gap-2">
+              <button type="button" id="skip-password" onclick="afterPassword()" class="px-4 py-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Skip</button>
+              <button type="submit" class="flex-1 blue-cta text-white font-bold text-sm py-3 rounded-xl">Save password</button>
+            </div>
+          </form>
+        </div>
+        <div id="auth-step-resume" class="hidden p-6 space-y-4">
+          <p class="text-xs text-slate-700">Developer application: paste your resume, or tell us about your experience. Only founders can read it.</p>
+          <form onsubmit="handleResume(event)" class="space-y-3">
+            <textarea id="resume-text" rows="8" minlength="20" maxlength="4000" required class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerge-blue"></textarea>
+            <p id="resume-error-msg" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 px-3 py-2 rounded-lg"></p>
+            <div class="flex gap-2">
+              <button type="button" onclick="finishAuth()" class="px-4 py-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Not now</button>
+              <button type="submit" class="flex-1 orange-cta text-white font-bold text-sm py-3 rounded-xl">Send application</button>
             </div>
           </form>
         </div>
@@ -369,6 +404,13 @@
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 mb-6">
         <h2 class="font-display font-bold text-lg text-emerge-navy">Your account</h2>
         <div id="account-status" class="text-sm text-slate-700 mt-2 space-y-1"></div>
+        <div id="profile-editor" class="hidden mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-3">
+          <div id="profile-avatar" class="w-14 h-14 rounded-full blue-cta text-white font-bold flex items-center justify-center overflow-hidden"></div>
+          <input id="profile-name" maxlength="40" aria-label="Display name" class="flex-1 min-w-[10rem] px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm" />
+          <label class="px-3 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">Change picture
+            <input id="profile-file" type="file" accept="image/*" class="hidden" onchange="handleAvatarPick(event)" /></label>
+          <button onclick="saveProfile()" class="px-4 py-2.5 rounded-xl blue-cta text-white text-xs font-bold">Save profile</button>
+        </div>
       </div>
       <div id="staff-tools">
       <!-- Team Hub Header Banner -->
@@ -900,16 +942,6 @@
     }
 
 
-    function openAuthModal() { switchTab('roadmap'); backToAuthStep1(); document.getElementById('auth-email').focus(); }
-    function openVettingModal() {
-      openAuthModal();
-      document.getElementById('auth-type').value = 'developer';
-      if (currentUser) document.getElementById('auth-email').value = currentUser.email;
-    }
-    function backToAuthStep1() {
-      document.getElementById('auth-step-otp').classList.add('hidden');
-      document.getElementById('auth-step-credentials').classList.remove('hidden');
-    }
 
 
 
@@ -927,25 +959,15 @@
       document.getElementById('applications-queue-container').innerHTML = pending.map(a => {
         const ok = users.some(u => u.id === a.userId && u.verified);
         return `<div class="p-4 rounded-xl border border-slate-200 bg-slate-50 text-xs space-y-1 break-all">
-          <p class="font-bold text-sm text-emerge-navy">${escapeHtml(a.userEmail)}</p>
+          <p class="font-bold text-sm text-emerge-navy">${escapeHtml(a.name || a.userEmail)} · ${escapeHtml(a.userEmail)}</p>
           <p class="font-mono">${escapeHtml(a.userId)}</p>
+          <details class="bg-white border border-slate-200 rounded-lg p-2"><summary class="font-bold cursor-pointer">Resume</summary><p class="whitespace-pre-wrap mt-2">${escapeHtml(a.resume || 'No resume sent yet.')}</p></details>
           <p>Role: ${a.requestedRole} · Status: ${a.status} · Email ${ok ? 'verified' : 'not verified yet'}</p>
           ${founder ? `<button onclick="approveApplication('${a.id}')" ${ok ? '' : 'disabled'} class="orange-cta text-white font-bold px-4 py-2 rounded-xl disabled:opacity-40">Approve</button>` : '<p>Only a founder can approve.</p>'}
         </div>`;
       }).join('') || '<p class="text-xs text-slate-400">No pending applications.</p>';
     }
 
-    function renderAccount() {
-      const assignees = users.filter(u => u.role !== 'member').map(u => `<option value="${escapeHtml(u.email)}">${escapeHtml(u.email)}</option>`);
-      document.getElementById('new-task-assignee').innerHTML = assignees.join('');
-      document.getElementById('staff-tools').classList.toggle('hidden', !isStaff());
-      if (!currentUser) return;
-      const waiting = applications.some(a => a.userId === currentUser.id);
-      document.getElementById('account-status').innerHTML = `
-        <p>${escapeHtml(currentUser.email)}</p>
-        <p>Status: <b>verified ${currentUser.role}</b>${waiting ? ' (developer request pending approval)' : ''}</p>
-        <p class="break-all">System ID: <span class="font-mono text-emerge-blue select-all">${escapeHtml(currentUser.id)}</span></p>`;
-    }
 
     // =========================================================================
     // UI SYNCHRONIZATION ACROSS ALL ROLES
@@ -1014,8 +1036,8 @@
         authControls.innerHTML = `
           <div class="flex items-center gap-2 sm:gap-2.5">
             <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700">
-              <div class="w-6 h-6 rounded-full ${staff ? 'orange-cta' : 'blue-cta'} text-white text-xs font-bold flex items-center justify-center">
-                ${escapeHtml(currentUser.name.charAt(0).toUpperCase())}
+              <div class="w-6 h-6 rounded-full ${staff ? 'orange-cta' : 'blue-cta'} text-white text-xs font-bold flex items-center justify-center overflow-hidden">
+                ${currentUser.avatar ? `<img src="${escapeHtml(currentUser.avatar)}" alt="" class="w-full h-full object-cover">` : escapeHtml(currentUser.name.charAt(0).toUpperCase())}
               </div>
               <div class="hidden sm:block text-left leading-none">
                 <div class="text-xs font-bold text-white">${escapeHtml(currentUser.name)}</div>
@@ -1618,6 +1640,7 @@
       const s = state.store;
       users = state.users; applications = state.applications;
       currentUser = users.find(u => u.id === state.me) || null;
+      hasPassword = !!state.hasPassword;
       devlogs = s.devlogs || []; meetings = s.meetings || []; tasks = s.tasks || [];
       scratchpad = s.notes || ''; customLogoData = s.logo || '';
       for (const [k, v] of Object.entries(shared())) saved[k] = JSON.stringify(v);
@@ -1638,41 +1661,7 @@
       }
     }
 
-    async function handleAuthStep1(e) {
-      e.preventDefault();
-      const email = document.getElementById('auth-email').value.trim().toLowerCase();
-      const button = e.submitter;
-      button.disabled = true;
-      try {
-        await rpc('request_code', { p_email: email, p_type: document.getElementById('auth-type').value,
-          p_name: document.getElementById('auth-name').value });
-      } catch (err) { fail(err); return; } finally { button.disabled = false; }
-      pendingAuthPayload = { email };
-      document.getElementById('otp-target-email').textContent = email;
-      document.getElementById('otp-input-code').value = '';
-      document.getElementById('otp-error-msg').classList.add('hidden');
-      document.getElementById('auth-step-credentials').classList.add('hidden');
-      document.getElementById('auth-step-otp').classList.remove('hidden');
-    }
 
-    async function handleVerifyOtp(e) {
-      e.preventDefault();
-      if (!pendingAuthPayload) return;
-      try {
-        const out = await rpc('verify_code', { p_email: pendingAuthPayload.email, p_code: document.getElementById('otp-input-code').value });
-        if (out.error) {
-          const box = document.getElementById('otp-error-msg');
-          box.textContent = out.error; box.classList.remove('hidden'); return;
-        }
-        token = out.token;
-        localStorage.setItem('emerge_token', token);
-        pendingAuthPayload = null;
-        backToAuthStep1();
-        await loadCloud();
-        switchTab('team');
-        showToast('Email verified.', 'success');
-      } catch (err) { fail(err); }
-    }
 
     async function logoutUser() {
       await queue;
@@ -1714,6 +1703,156 @@
     // Refresh when the person returns to the page (no live sync)
     document.addEventListener('visibilitychange', () => { if (!document.hidden) loadCloud().catch(fail); });
     window.addEventListener('DOMContentLoaded', () => loadCloud().catch(fail));
+
+
+    // PASSWORD LOGIN, PROFILE AND DEVELOPER RESUME (rules enforced by supabase_update2.sql)
+    let hasPassword = false, pendingType = 'member', pendingAvatar = null;
+    const AUTH_STEPS = ['credentials', 'otp', 'password', 'resume'];
+    const $ = id => document.getElementById(id);
+    const showMsg = (id, text) => { $(id).textContent = text; $(id).classList.remove('hidden'); };
+    function showAuthStep(n) { AUTH_STEPS.forEach(x => $('auth-step-' + x).classList.toggle('hidden', x !== n)); }
+    function backToAuthStep1() { showAuthStep('credentials'); }
+    function setAuthMode(mode) {
+      const login = mode === 'login';
+      $('login-form').classList.toggle('hidden', !login);
+      $('signup-form').classList.toggle('hidden', login);
+      $('tab-login').className = 'flex-1 py-2 rounded-lg ' + (login ? 'bg-white shadow text-emerge-navy' : 'text-slate-500');
+      $('tab-signup').className = 'flex-1 py-2 rounded-lg ' + (login ? 'text-slate-500' : 'bg-white shadow text-emerge-navy');
+    }
+    function openAuthModal(mode) {
+      switchTab('roadmap'); showAuthStep('credentials');
+      setAuthMode(mode === 'signup' ? 'signup' : 'login');
+      $(mode === 'signup' ? 'auth-email' : 'login-email').focus();
+    }
+    function openVettingModal() {
+      if (currentUser && currentUser.verified) {
+        if (currentUser.role !== 'member') { showToast('You already have developer access.', 'info'); return; }
+        if (applications.some(a => a.userId === currentUser.id)) { showToast('Your developer request is pending.', 'info'); return; }
+        switchTab('roadmap'); showAuthStep('resume'); return;
+      }
+      openAuthModal('signup');
+      $('auth-type').value = 'developer';
+    }
+    async function sendCode(email, type, name) {
+      await rpc('request_code', { p_email: email, p_type: type, p_name: name });
+      pendingAuthPayload = { email }; pendingType = type;
+      $('otp-target-email').textContent = email;
+      $('otp-input-code').value = '';
+      $('otp-error-msg').classList.add('hidden');
+      showAuthStep('otp');
+    }
+    async function handleAuthStep1(e) {
+      e.preventDefault();
+      e.submitter.disabled = true;
+      try { await sendCode($('auth-email').value.trim().toLowerCase(), $('auth-type').value, $('auth-name').value); }
+      catch (err) { fail(err); } finally { e.submitter.disabled = false; }
+    }
+    async function handleForgot() {
+      const email = $('login-email').value.trim().toLowerCase();
+      if (!email) { showToast('Type your email first.', 'info'); return; }
+      try { await sendCode(email, 'member', ''); } catch (err) { fail(err); }
+    }
+    async function startSession(out) {
+      token = out.token;
+      localStorage.setItem('emerge_token', token);
+      await loadCloud();
+    }
+    async function handleLogin(e) {
+      e.preventDefault();
+      $('login-error-msg').classList.add('hidden');
+      try {
+        const out = await rpc('login', { p_email: $('login-email').value.trim().toLowerCase(), p_password: $('login-password').value });
+        if (out.error) { showMsg('login-error-msg', out.error); return; }
+        await startSession(out);
+        $('login-password').value = '';
+        finishAuth();
+      } catch (err) { fail(err); }
+    }
+    async function handleVerifyOtp(e) {
+      e.preventDefault();
+      if (!pendingAuthPayload) return;
+      try {
+        const out = await rpc('verify_code', { p_email: pendingAuthPayload.email, p_code: $('otp-input-code').value });
+        if (out.error) { showMsg('otp-error-msg', out.error); return; }
+        pendingAuthPayload = null;
+        await startSession(out);
+        $('new-password').value = '';
+        $('password-error-msg').classList.add('hidden');
+        $('skip-password').classList.toggle('hidden', !hasPassword);
+        showAuthStep('password');
+      } catch (err) { fail(err); }
+    }
+    async function handleSetPassword(e) {
+      e.preventDefault();
+      try {
+        await rpc('set_password', { p_token: token, p_password: $('new-password').value });
+        await loadCloud();
+        afterPassword();
+      } catch (err) { showMsg('password-error-msg', err.message); }
+    }
+    function afterPassword() {
+      const waiting = applications.some(a => a.userId === currentUser.id);
+      if (pendingType === 'developer' && currentUser.role === 'member' && !waiting) { $('resume-error-msg').classList.add('hidden'); showAuthStep('resume'); }
+      else finishAuth();
+    }
+    async function handleResume(e) {
+      e.preventDefault();
+      try {
+        await rpc('apply_developer', { p_token: token, p_resume: $('resume-text').value });
+        await loadCloud();
+        $('resume-text').value = '';
+        showToast('Application sent. A founder will review it.', 'success');
+        finishAuth(true);
+      } catch (err) { showMsg('resume-error-msg', err.message); }
+    }
+    function finishAuth(quiet) {
+      pendingType = 'member';
+      showAuthStep('credentials');
+      switchTab('team');
+      if (!quiet) showToast('You are in.', 'success');
+    }
+
+    function handleAvatarPick(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas'); c.width = c.height = 128;
+        const side = Math.min(img.width, img.height);
+        c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 128, 128);
+        pendingAvatar = c.toDataURL('image/jpeg', 0.8);
+        $('profile-avatar').innerHTML = `<img src="${pendingAvatar}" alt="" class="w-full h-full object-cover">`;
+        URL.revokeObjectURL(img.src);
+      };
+      img.onerror = () => showToast('That file is not a picture.', 'error');
+      img.src = URL.createObjectURL(file);
+    }
+    async function saveProfile() {
+      try {
+        await rpc('update_profile', { p_token: token, p_name: $('profile-name').value, p_avatar: pendingAvatar });
+        pendingAvatar = null;
+        await loadCloud();
+        showToast('Profile saved.', 'success');
+      } catch (err) { fail(err); }
+    }
+
+    function renderAccount() {
+      const assignees = users.filter(u => u.role !== 'member').map(u => `<option value="${escapeHtml(u.email)}">${escapeHtml(u.email)}</option>`);
+      $('new-task-assignee').innerHTML = assignees.join('');
+      $('staff-tools').classList.toggle('hidden', !isStaff());
+      $('profile-editor').classList.toggle('hidden', !currentUser);
+      if (!currentUser) return;
+      const waiting = applications.some(a => a.userId === currentUser.id);
+      $('account-status').innerHTML = `
+        <p>${escapeHtml(currentUser.email)}</p>
+        <p>Status: <b>verified ${currentUser.role}</b>${waiting ? ' (developer request pending approval)' : ''}</p>
+        <p class="break-all">System ID: <span class="font-mono text-emerge-blue select-all">${escapeHtml(currentUser.id)}</span></p>
+        ${currentUser.role === 'member' && !waiting ? '<button onclick="openVettingModal()" class="mt-2 px-4 py-2 rounded-xl orange-cta text-white text-xs font-bold">Apply for developer access</button>' : ''}`;
+      if (document.activeElement !== $('profile-name')) $('profile-name').value = currentUser.name;
+      if (!pendingAvatar) $('profile-avatar').innerHTML = currentUser.avatar
+        ? `<img src="${escapeHtml(currentUser.avatar)}" alt="" class="w-full h-full object-cover">` : escapeHtml(currentUser.name.charAt(0).toUpperCase());
+    }
+    window.addEventListener('DOMContentLoaded', () => setAuthMode('login'));
 
   </script>
 </body>
