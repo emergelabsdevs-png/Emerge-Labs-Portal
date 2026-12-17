@@ -83,16 +83,68 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #94A3B8;
     }
+
+    /* Boot-up Screen Animation */
+    #boot-screen {
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+    #boot-screen.boot-hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    @keyframes bootRingDraw {
+      0% { stroke-dashoffset: 220; opacity: 0.2; }
+      60% { stroke-dashoffset: 25; opacity: 1; }
+      100% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    @keyframes bootArrowPop {
+      0% { opacity: 0; transform: translate(-8px, 8px) scale(0.85); }
+      100% { opacity: 1; transform: translate(0, 0) scale(1); }
+    }
+    @keyframes bootTitleSlide {
+      0% { opacity: 0; transform: translateX(10px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    .boot-ring {
+      stroke-dasharray: 220;
+      stroke-dashoffset: 220;
+      animation: bootRingDraw 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .boot-arrow {
+      opacity: 0;
+      animation: bootArrowPop 0.6s ease-out 0.55s forwards;
+    }
+    .boot-title {
+      opacity: 0;
+      animation: bootTitleSlide 0.7s ease-out 1.05s forwards;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-emerge-cyan selection:text-white">
 
+  <!-- Boot-Up Screen Overlay -->
+  <div id="boot-screen" class="fixed inset-0 z-[100] bg-black flex flex-col items-center justify-center px-6 text-white">
+    <button onclick="dismissBootScreen()" class="absolute top-5 right-5 px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-slate-300 hover:text-white transition">
+      Skip Boot
+    </button>
+    <div class="flex items-center gap-4">
+      <svg viewBox="0 0 80 80" class="w-20 h-20 sm:w-24 sm:h-24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle class="boot-ring" cx="40" cy="40" r="32" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" transform="rotate(-135 40 40)" />
+        <g class="boot-arrow">
+          <path d="M25 55L53 27" stroke="#F97316" stroke-width="7" stroke-linecap="round" />
+          <path d="M34 26H54V46" stroke="#FBBF24" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+      </svg>
+      <div class="boot-title">
+        <div class="font-display text-3xl sm:text-4xl font-light tracking-wide text-white">Emerge Labs</div>
+        <div class="text-[11px] font-mono tracking-widest uppercase text-slate-400 mt-1">Initializing Studio Systems...</div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
-
-  <!-- ===================================================================== -->
-  <!-- ===================================================================== -->
-  
 
   <!-- ===================================================================== -->
   <!-- MAIN NAVIGATION BAR                                                   -->
@@ -101,29 +153,10 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between py-3 gap-4">
 
-        <!-- Brand Logo (Custom PNG Support + Crisp Geometric Emblem & HTML Wordmark) -->
-        <button onclick="switchTab('devlogs')" class="flex items-center gap-3 text-left group focus:outline-none">
+        <!-- Brand Logo -->
+        <button onclick="playSfx('click'); switchTab('devlogs')" class="flex items-center gap-3 text-left group focus:outline-none">
           <div id="navbar-logo-container" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700/80 shadow-md flex items-center justify-center p-1.5 transition-transform duration-200 group-hover:scale-105 overflow-hidden">
-            <!-- Default Crisp Geometric Mark (Replaced automatically if user uploads custom transparent PNG in Team Hub) -->
-            <svg viewBox="0 0 64 64" class="w-full h-full drop-shadow-[0_0_8px_rgba(42,157,244,0.35)]" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="navBlue" x1="8" y1="54" x2="46" y2="16" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#1D70B8"/>
-                  <stop offset="100%" stop-color="#2A9DF4"/>
-                </linearGradient>
-                <linearGradient id="navOrange" x1="28" y1="38" x2="56" y2="10" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#F97316"/>
-                  <stop offset="100%" stop-color="#FBBF24"/>
-                </linearGradient>
-              </defs>
-              <path d="M46 14C40 9 32 7 24 9C12 12 5 24 8 36C11 48 23 56 35 53C45 50 52 42 54 33" stroke="url(#navBlue)" stroke-width="5" stroke-linecap="round"/>
-              <circle cx="16" cy="35" r="4.5" fill="#2A9DF4"/>
-              <circle cx="25" cy="44" r="4" fill="#1D70B8"/>
-              <path d="M16 35L36 21" stroke="url(#navBlue)" stroke-width="4" stroke-linecap="round"/>
-              <path d="M25 44L44 25" stroke="url(#navBlue)" stroke-width="4" stroke-linecap="round"/>
-              <path d="M32 33L50 15" stroke="url(#navOrange)" stroke-width="5" stroke-linecap="round"/>
-              <path d="M38 14H51V27" stroke="url(#navOrange)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+            <!-- Populated by renderNavbarLogo() -->
           </div>
           <div>
             <div class="flex items-baseline gap-1.5">
@@ -136,36 +169,42 @@
 
         <!-- Desktop Navigation Links -->
         <nav class="hidden md:flex items-center gap-1.5 bg-slate-900/90 p-1.5 rounded-xl border border-slate-800">
-          <button id="nav-devlogs" onclick="switchTab('devlogs')" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 bg-emerge-blue text-white shadow-sm">
+          <button id="nav-devlogs" onclick="playSfx('click'); switchTab('devlogs')" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 bg-emerge-blue text-white shadow-sm">
             <i class="fa-solid fa-newspaper text-xs"></i>
             <span>Devlog</span>
           </button>
-          <button id="nav-roadmap" onclick="switchTab('roadmap')" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-300 hover:text-white">
+          <button id="nav-roadmap" onclick="playSfx('click'); switchTab('roadmap')" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-300 hover:text-white">
             <i class="fa-solid fa-compass text-xs"></i>
             <span>Request Access</span>
           </button>
-          <button id="nav-team" onclick="handleTeamTabClick()" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-300 hover:text-white relative">
+          <button id="nav-team" onclick="playSfx('click'); handleTeamTabClick()" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-300 hover:text-white relative">
             <i id="team-tab-icon" class="fa-solid fa-lock text-xs text-emerge-orange"></i>
             <span>Team Hub</span>
             <span id="pending-apps-nav-badge" class="hidden px-1.5 py-0.5 rounded-full bg-emerge-orange text-white text-[10px] font-bold">0</span>
           </button>
         </nav>
 
-        <!-- Right Auth & Gmail Controls -->
-        <div id="auth-controls" class="flex items-center gap-2.5">
-          <!-- Populated dynamically -->
+        <!-- Right SFX Toggle & Auth Controls -->
+        <div class="flex items-center gap-2">
+          <button id="sfx-toggle-btn" onclick="toggleSfx()" title="Toggle Sound Effects" class="px-2.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition">
+            <i id="sfx-icon" class="fa-solid fa-volume-high text-emerge-cyan"></i>
+            <span id="sfx-label" class="hidden sm:inline">SFX On</span>
+          </button>
+          <div id="auth-controls" class="flex items-center gap-2.5">
+            <!-- Populated dynamically -->
+          </div>
         </div>
       </div>
 
       <!-- Mobile Navigation Bar -->
       <div class="flex md:hidden items-center gap-1.5 pb-3 overflow-x-auto">
-        <button id="m-nav-devlogs" onclick="switchTab('devlogs')" class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 bg-emerge-blue text-white shadow-sm whitespace-nowrap">
+        <button id="m-nav-devlogs" onclick="playSfx('click'); switchTab('devlogs')" class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 bg-emerge-blue text-white shadow-sm whitespace-nowrap">
           <i class="fa-solid fa-newspaper"></i> Devlog
         </button>
-        <button id="m-nav-roadmap" onclick="switchTab('roadmap')" class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 bg-slate-800 text-slate-300 whitespace-nowrap">
+        <button id="m-nav-roadmap" onclick="playSfx('click'); switchTab('roadmap')" class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 bg-slate-800 text-slate-300 whitespace-nowrap">
           <i class="fa-solid fa-compass"></i> Request Access
         </button>
-        <button id="m-nav-team" onclick="handleTeamTabClick()" class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 bg-slate-800 text-slate-300 whitespace-nowrap">
+        <button id="m-nav-team" onclick="playSfx('click'); handleTeamTabClick()" class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 bg-slate-800 text-slate-300 whitespace-nowrap">
           <i id="m-team-tab-icon" class="fa-solid fa-lock text-emerge-orange"></i> Team Hub
         </button>
       </div>
@@ -200,6 +239,14 @@
               <p class="mt-3 sm:mt-4 text-slate-300 text-sm sm:text-base leading-relaxed">
                 Read every engine update, gameplay milestone, and art showcase right here. Verify your Gmail via automatic OTP from <span class="font-mono text-emerge-cyan text-xs">emerge.labs.dev@gmail.com</span> to upvote, comment, or apply to join our dev team.
               </p>
+
+              <!-- Rotating Scientist / Emerge Labs Quote on Refresh -->
+              <div id="emerge-quote-box" class="mt-4 px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-xs sm:text-sm text-slate-200 italic flex items-start justify-between gap-3">
+                <span id="emerge-quote-text">"To emerge from the known into the unknown is the very heart of discovery." — Emerge Labs</span>
+                <button type="button" onclick="rotateEmergeQuote()" title="Next Quote" class="text-slate-400 hover:text-emerge-cyan shrink-0 not-italic text-xs">
+                  <i class="fa-solid fa-rotate"></i>
+                </button>
+              </div>
 
               <div id="hero-cta-group" class="mt-6 flex flex-wrap items-center gap-3">
                 <!-- Populated dynamically based on role -->
@@ -412,6 +459,7 @@
           <button onclick="saveProfile()" class="px-4 py-2.5 rounded-xl blue-cta text-white text-xs font-bold">Save profile</button>
         </div>
       </div>
+
       <div id="staff-tools">
       <!-- Team Hub Header Banner -->
       <div class="bg-emerge-navy text-white rounded-2xl p-6 sm:p-7 mb-8 shadow-lg relative overflow-hidden border border-slate-800">
@@ -443,7 +491,55 @@
         </div>
       </div>
 
-      <!-- PILLAR 4A: DEVELOPER APPLICATIONS & MAGIC CODE GENERATOR -->
+      <!-- Developer Roster (Online / Offline) & Extra Dev Tools -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i class="fa-solid fa-users"></i>
+              </div>
+              <div>
+                <h3 class="font-display font-bold text-base text-emerge-navy">Developer Roster & Status</h3>
+                <p class="text-xs text-slate-500">Live online / offline presence for studio staff</p>
+              </div>
+            </div>
+          </div>
+          <div id="dev-roster-list" class="space-y-2.5"></div>
+        </div>
+
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-9 h-9 rounded-xl bg-slate-100 text-emerge-navy flex items-center justify-center">
+              <i class="fa-solid fa-screwdriver-wrench"></i>
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-base text-emerge-navy">Developer Tools</h3>
+              <p class="text-xs text-slate-500">Quick studio diagnostics & utilities</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" onclick="replayBootScreen()" class="px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-emerge-navy flex items-center gap-2 transition">
+              <i class="fa-solid fa-power-off text-emerge-orange"></i>
+              <span>Replay Boot Screen</span>
+            </button>
+            <button type="button" onclick="playSfx('notify'); showToast('Test chime played!', 'info')" class="px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-emerge-navy flex items-center gap-2 transition">
+              <i class="fa-solid fa-bell text-emerge-blue"></i>
+              <span>Test Notification SFX</span>
+            </button>
+            <button type="button" onclick="rotateEmergeQuote(); showToast('Hero quote rotated!', 'success')" class="px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-emerge-navy flex items-center gap-2 transition">
+              <i class="fa-solid fa-quote-right text-emerge-cyan"></i>
+              <span>Cycle Hero Quote</span>
+            </button>
+            <button type="button" onclick="copyStudioSnapshot()" class="px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-emerge-navy flex items-center gap-2 transition">
+              <i class="fa-solid fa-copy text-emerald-600"></i>
+              <span>Copy Studio JSON</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DEVELOPER APPLICATIONS -->
       <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden mb-8">
         <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-slate-50 to-orange-50/30">
           <div class="flex items-center gap-3">
@@ -465,7 +561,7 @@
         </div>
       </div>
 
-      <!-- PILLAR 4D: MEETING SCHEDULES, NOTES & SPRINT BOARD -->
+      <!-- MEETING SCHEDULES, NOTES & SPRINT BOARD -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
         <!-- Left Column: Meeting Schedules & Pinned Scratchpad -->
@@ -480,7 +576,7 @@
                 </div>
                 <div>
                   <h3 class="font-display font-bold text-base text-emerge-navy">Meeting Schedules</h3>
-                  <p class="text-xs text-slate-500">Internal syncs & build reviews</p>
+                  <p class="text-xs text-slate-500">Internal syncs, status & join links</p>
                 </div>
               </div>
               <button onclick="toggleMeetingForm()" class="px-3 py-1.5 rounded-lg bg-emerge-blue text-white text-xs font-semibold hover:bg-blue-700 transition flex items-center gap-1.5">
@@ -501,6 +597,20 @@
                 <div>
                   <label class="block text-xs font-semibold text-slate-700 mb-1">Time</label>
                   <input id="meeting-time" type="time" required value="19:30" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerge-cyan" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+                  <select id="meeting-status" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerge-cyan">
+                    <option value="Yet to start">Yet to start</option>
+                    <option value="Started">Started</option>
+                    <option value="Ended">Ended</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Join Link (optional)</label>
+                  <input id="meeting-link" type="url" placeholder="https://meet.google.com/..." class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerge-cyan" />
                 </div>
               </div>
               <div>
@@ -641,6 +751,17 @@
           </div>
         </div>
 
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Picture Link (optional)</label>
+            <input id="post-image-url" type="url" placeholder="https://.../screenshot.png" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerge-blue focus:bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Video Link — YouTube or MP4 (optional)</label>
+            <input id="post-video-url" type="url" placeholder="https://youtu.be/... or .../clip.mp4" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerge-blue focus:bg-white" />
+          </div>
+        </div>
+
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Short Summary (Card Preview)</label>
           <input id="post-summary" type="text" required placeholder="One crisp sentence summarizing this milestone..." class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerge-blue focus:bg-white" />
@@ -679,6 +800,7 @@
       </div>
 
       <div class="p-6 sm:p-8 overflow-y-auto space-y-6">
+        <div id="reader-media" class="space-y-4"></div>
         <div id="reader-body" class="text-slate-700 text-sm sm:text-base leading-relaxed whitespace-pre-line"></div>
 
         <!-- Comments Section -->
@@ -696,7 +818,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 5: CUSTOM NAVBAR LOGO PNG UPLOADER (Pillar 1 Requirement)       -->
+  <!-- MODAL 5: CUSTOM NAVBAR LOGO PNG UPLOADER                              -->
   <!-- ===================================================================== -->
   <div id="logo-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-emerge-navy/75 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
@@ -729,30 +851,10 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- ===================================================================== -->
-  
-
   <script>
     // =========================================================================
-    // STORAGE KEYS & INITIAL SEED DATA
+    // STATE & QUOTES & SOUND EFFECTS
     // =========================================================================
-    const KEYS = {
-      USERS: 'emerge_v3_users',
-      SESSION: 'emerge_v3_session',
-      DEVLOGS: 'emerge_v3_devlogs',
-      APPLICATIONS: 'emerge_v3_applications',
-      MEETINGS: 'emerge_v3_meetings',
-      TASKS: 'emerge_v3_tasks',
-      NOTES: 'emerge_v3_notes',
-      EMAILS: 'emerge_v3_emails',
-      LOGO: 'emerge_v3_custom_logo',
-    };
-
-    const DEFAULT_USERS = [], DEFAULT_DEVLOGS = [], DEFAULT_APPLICATIONS = [];
-    const DEFAULT_MEETINGS = [], DEFAULT_TASKS = [], DEFAULT_NOTES = '', DEFAULT_EMAILS = [];
-
-    // Load or initialize state
     let users = [];
     let currentUser = null;
     let devlogs = [];
@@ -760,15 +862,98 @@
     let meetings = [];
     let tasks = [];
     let scratchpad = '';
-    let emails = [];
     let customLogoData = '';
 
-    // Ephemeral OTP session state
     let pendingAuthPayload = null;
     let activeTab = 'devlogs';
     let activeCategory = 'All';
     let activeReaderPostId = null;
+    let sfxEnabled = localStorage.getItem('emerge_sfx') !== 'off';
 
+    const EMERGE_QUOTES = [
+      '"To emerge from the known into the unknown is the very heart of discovery." — Emerge Labs',
+      '"Nothing in life is to be feared, it is only to be understood." — Marie Curie',
+      '"Imagination is more important than knowledge." — Albert Einstein',
+      '"The scientist is not a person who gives the right answers, they are the one who asks the right questions." — Claude Lévi-Strauss',
+      '"Somewhere, something incredible is waiting to be known." — Carl Sagan',
+      '"What we know is a drop, what we don\'t know is an ocean." — Isaac Newton',
+      '"Every great breakthrough starts with a single experimental build." — Emerge Labs'
+    ];
+
+    function rotateEmergeQuote() {
+      const el = document.getElementById('emerge-quote-text');
+      if (!el) return;
+      const current = el.textContent;
+      const pool = EMERGE_QUOTES.filter(q => q !== current);
+      el.textContent = pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function dismissBootScreen() {
+      const boot = document.getElementById('boot-screen');
+      if (boot) boot.classList.add('boot-hide');
+    }
+
+    function replayBootScreen() {
+      const boot = document.getElementById('boot-screen');
+      if (!boot) return;
+      boot.classList.remove('boot-hide');
+      playSfx('notify');
+      setTimeout(() => dismissBootScreen(), 2400);
+    }
+
+    function playSfx(kind = 'click') {
+      if (!sfxEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        const now = ctx.currentTime;
+        if (kind === 'notify') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(587.33, now);
+          osc.frequency.setValueAtTime(880, now + 0.08);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.23);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, now);
+          gain.gain.setValueAtTime(0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+      } catch (_) {}
+    }
+
+    function toggleSfx() {
+      sfxEnabled = !sfxEnabled;
+      localStorage.setItem('emerge_sfx', sfxEnabled ? 'on' : 'off');
+      const icon = document.getElementById('sfx-icon');
+      const label = document.getElementById('sfx-label');
+      if (icon) icon.className = sfxEnabled ? 'fa-solid fa-volume-high text-emerge-cyan' : 'fa-solid fa-volume-xmark text-slate-400';
+      if (label) label.textContent = sfxEnabled ? 'SFX On' : 'SFX Off';
+      if (sfxEnabled) playSfx('click');
+    }
+
+    function copyStudioSnapshot() {
+      const snapshot = {
+        devlogsCount: devlogs.length,
+        tasksCount: tasks.length,
+        meetingsCount: meetings.length,
+        usersCount: users.length
+      };
+      navigator.clipboard?.writeText(JSON.stringify(snapshot, null, 2)).then(() => {
+        playSfx('notify');
+        showToast('Studio summary copied to clipboard!', 'success');
+      }).catch(() => showToast('Could not copy automatically.', 'info'));
+    }
 
     // =========================================================================
     // TOAST
@@ -800,14 +985,8 @@
       }, 3600);
     }
 
-
-
-
-
-
-
     // =========================================================================
-    // CUSTOM NAVBAR LOGO PNG SUPPORT (Pillar 1)
+    // CUSTOM NAVBAR LOGO PNG SUPPORT
     // =========================================================================
     function renderNavbarLogo() {
       const container = document.getElementById('navbar-logo-container');
@@ -858,6 +1037,7 @@
         customLogoData = evt.target.result;
         persistState();
         renderNavbarLogo();
+        playSfx('notify');
         showToast('Custom navbar logo applied!', 'success');
       };
       reader.readAsDataURL(file);
@@ -869,6 +1049,7 @@
       customLogoData = url;
       persistState();
       renderNavbarLogo();
+      playSfx('notify');
       showToast('Custom logo URL applied!', 'success');
     }
 
@@ -878,8 +1059,6 @@
       renderNavbarLogo();
       showToast('Reverted to default geometric emblem.', 'info');
     }
-
-    // =========================================================================
 
     // =========================================================================
     // NAVIGATION & ACCESS CONTROL
@@ -931,24 +1110,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // =========================================================================
-    // ACCOUNTS, EMAIL CODE VERIFICATION & DEVELOPER APPROVAL
-    // =========================================================================
-    function newId() {
-      if (crypto.randomUUID) return crypto.randomUUID();
-      // Fallback for non-HTTPS pages, where randomUUID is unavailable
-      return '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c =>
-        (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
-    }
-
-
-
-
-
-
-
-    // PRODUCTION: approval must be checked and saved by your server, not the browser.
-
     function renderApplicationsQueue() {
       const pending = applications.filter(a => a.status === 'pending');
       const founder = currentUser && currentUser.role === 'founder';
@@ -968,6 +1129,33 @@
       }).join('') || '<p class="text-xs text-slate-400">No pending applications.</p>';
     }
 
+    function renderDevRoster() {
+      const el = document.getElementById('dev-roster-list');
+      if (!el) return;
+      const staffUsers = users.filter(u => u.role === 'founder' || u.role === 'developer');
+      if (!staffUsers.length) {
+        el.innerHTML = `<p class="text-xs text-slate-400">No founders or developers loaded yet.</p>`;
+        return;
+      }
+      el.innerHTML = staffUsers.map(u => {
+        const isSelf = currentUser && currentUser.id === u.id;
+        const online = isSelf || !!u.online;
+        return `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0 ${online ? 'bg-emerald-500' : 'bg-slate-400'}"></span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-emerge-navy truncate">${escapeHtml(u.name || u.email)} ${isSelf ? '(You)' : ''}</div>
+                <div class="text-[11px] text-slate-500 uppercase font-semibold">${escapeHtml(u.role)}</div>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${online ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">
+              ${online ? 'Online' : 'Offline'}
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
 
     // =========================================================================
     // UI SYNCHRONIZATION ACROSS ALL ROLES
@@ -987,7 +1175,6 @@
       const mTeamTabIcon = document.getElementById('m-team-tab-icon');
 
       if (!currentUser) {
-        // GUEST MODE UI
         authControls.innerHTML = `
           <button onclick="openAuthModal('signup')" class="orange-cta text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl shadow-md transition flex items-center gap-2">
             <i class="fa-solid fa-user-plus"></i>
@@ -1125,6 +1312,7 @@
       }
 
       renderDevlogs();
+      renderDevRoster();
       renderApplicationsQueue();
       renderAccount();
       renderMeetings();
@@ -1132,9 +1320,47 @@
     }
 
     // =========================================================================
-    // DEVLOGS FEED, UPVOTES & COMMENTS
+    // DEVLOGS FEED, MEDIA EMBEDS, UPVOTES & COMMENTS
     // =========================================================================
+    function getYouTubeEmbedUrl(url) {
+      if (!url) return null;
+      const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+      return match ? `https://www.youtube.com/embed/${match[1]}` : null;
+    }
+
+    function renderMediaBlock(post, compact = false) {
+      const parts = [];
+      if (post.imageUrl) {
+        parts.push(`
+          <img src="${escapeHtml(post.imageUrl)}" alt="${escapeHtml(post.title)}" class="${compact ? 'w-full h-44 object-cover rounded-xl border border-slate-200 mt-3' : 'w-full max-h-96 object-cover rounded-xl border border-slate-200'}" onerror="this.style.display='none'" />
+        `);
+      }
+      if (post.videoUrl) {
+        const yt = getYouTubeEmbedUrl(post.videoUrl);
+        if (yt) {
+          parts.push(`
+            <div class="${compact ? 'mt-3' : ''} aspect-video w-full rounded-xl overflow-hidden border border-slate-200 bg-black">
+              <iframe src="${escapeHtml(yt)}" class="w-full h-full" allowfullscreen loading="lazy"></iframe>
+            </div>
+          `);
+        } else if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(post.videoUrl)) {
+          parts.push(`
+            <video src="${escapeHtml(post.videoUrl)}" controls class="${compact ? 'mt-3' : ''} w-full max-h-80 rounded-xl border border-slate-200 bg-black"></video>
+          `);
+        } else {
+          parts.push(`
+            <a href="${escapeHtml(post.videoUrl)}" target="_blank" rel="noopener noreferrer" class="${compact ? 'mt-3' : ''} inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-emerge-blue transition">
+              <i class="fa-solid fa-play-circle"></i>
+              <span>Watch Attached Video</span>
+            </a>
+          `);
+        }
+      }
+      return parts.join('');
+    }
+
     function setCategoryFilter(cat) {
+      playSfx('click');
       activeCategory = cat;
       document.querySelectorAll('.cat-btn').forEach(btn => {
         if (btn.dataset.cat === cat) {
@@ -1225,6 +1451,8 @@
                 ${escapeHtml(post.summary)}
               </p>
 
+              ${renderMediaBlock(post, true)}
+
               <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5">
                   <div class="w-7 h-7 rounded-full bg-emerge-navy text-white text-xs font-bold flex items-center justify-center">
@@ -1271,7 +1499,6 @@
       }).join('');
     }
 
-
     // =========================================================================
     // DEVLOG COMPOSER (Staff Only)
     // =========================================================================
@@ -1289,6 +1516,8 @@
         document.getElementById('post-date').value = post.isoDate;
         document.getElementById('post-category').value = post.category;
         document.getElementById('post-theme').value = post.theme;
+        document.getElementById('post-image-url').value = post.imageUrl || '';
+        document.getElementById('post-video-url').value = post.videoUrl || '';
         document.getElementById('post-summary').value = post.summary;
         document.getElementById('post-content').value = post.content;
         titleHeader.textContent = 'Edit Public Devlog';
@@ -1299,6 +1528,8 @@
         document.getElementById('post-date').value = new Date().toLocaleDateString('en-CA');
         document.getElementById('post-category').value = 'Engine';
         document.getElementById('post-theme').value = 'blue';
+        document.getElementById('post-image-url').value = '';
+        document.getElementById('post-video-url').value = '';
         document.getElementById('post-summary').value = '';
         document.getElementById('post-content').value = '';
         titleHeader.textContent = 'Publish Public Devlog';
@@ -1323,6 +1554,8 @@
       const title = document.getElementById('post-title').value.trim();
       const category = document.getElementById('post-category').value;
       const theme = document.getElementById('post-theme').value;
+      const imageUrl = document.getElementById('post-image-url').value.trim();
+      const videoUrl = document.getElementById('post-video-url').value.trim();
       const summary = document.getElementById('post-summary').value.trim();
       const content = document.getElementById('post-content').value.trim();
 
@@ -1332,7 +1565,8 @@
       if (editId) {
         const idx = devlogs.findIndex(d => d.id === editId);
         if (idx !== -1) {
-          devlogs[idx] = { ...devlogs[idx], title, category, theme, summary, content, date, isoDate };
+          devlogs[idx] = { ...devlogs[idx], title, category, theme, imageUrl, videoUrl, summary, content, date, isoDate };
+          playSfx('notify');
           showToast('Devlog updated!', 'success');
         }
       } else {
@@ -1341,6 +1575,8 @@
           title,
           category,
           theme,
+          imageUrl,
+          videoUrl,
           author: currentUser.name,
           authorRole: currentUser.role === 'founder' ? 'Founder' : 'Emerge Labs Developer',
           date, isoDate,
@@ -1350,6 +1586,7 @@
           likedBy: [currentUser.id],
           comments: []
         });
+        playSfx('notify');
         showToast('Published live to the Public Devlogs feed!', 'orange');
       }
 
@@ -1373,6 +1610,7 @@
     function openReaderModal(postId) {
       const post = devlogs.find(d => d.id === postId);
       if (!post) return;
+      playSfx('click');
       activeReaderPostId = postId;
 
       const theme = getThemeStyles(post.theme);
@@ -1386,6 +1624,7 @@
       `;
       document.getElementById('reader-title').textContent = post.title;
       document.getElementById('reader-author').textContent = `Posted by ${post.author} (${post.authorRole || 'Emerge Labs'})`;
+      document.getElementById('reader-media').innerHTML = renderMediaBlock(post, false);
       document.getElementById('reader-body').textContent = post.content;
 
       renderReaderComments(post);
@@ -1457,11 +1696,11 @@
       }
     }
 
-
     // =========================================================================
-    // TEAM HUB: MEETINGS, SPRINT BOARD & SCRATCHPAD
+    // TEAM HUB: MEETINGS (WITH STATUS & JOIN LINK), SPRINT BOARD & SCRATCHPAD
     // =========================================================================
     function toggleMeetingForm() {
+      playSfx('click');
       document.getElementById('add-meeting-form').classList.toggle('hidden');
     }
 
@@ -1472,13 +1711,27 @@
         title: document.getElementById('meeting-title').value.trim(),
         date: document.getElementById('meeting-date').value,
         time: document.getElementById('meeting-time').value,
+        status: document.getElementById('meeting-status').value || 'Yet to start',
+        joinLink: document.getElementById('meeting-link').value.trim(),
         agenda: document.getElementById('meeting-agenda').value.trim()
       });
       persistState();
       e.target.reset();
       toggleMeetingForm();
       renderMeetings();
+      playSfx('notify');
       showToast('Team meeting scheduled!', 'success');
+    }
+
+    function cycleMeetingStatus(id) {
+      const m = meetings.find(x => x.id === id);
+      if (!m) return;
+      const order = ['Yet to start', 'Started', 'Ended'];
+      const cur = order.includes(m.status) ? m.status : 'Yet to start';
+      m.status = order[(order.indexOf(cur) + 1) % order.length];
+      persistState();
+      renderMeetings();
+      playSfx('click');
     }
 
     function deleteMeeting(id) {
@@ -1494,22 +1747,44 @@
         return;
       }
 
-      list.innerHTML = meetings.map(m => `
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 hover:border-emerge-blue/40 transition flex items-start justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-2 text-xs font-bold text-emerge-blue">
-              <span>${escapeHtml(m.date)}</span>
-              <span>•</span>
-              <span>${escapeHtml(m.time)}</span>
+      const statusBadge = {
+        'Yet to start': 'bg-amber-100 text-amber-800 border-amber-200',
+        'Started': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        'Ended': 'bg-slate-200 text-slate-600 border-slate-300'
+      };
+
+      list.innerHTML = meetings.map(m => {
+        const st = statusBadge[m.status] ? m.status : 'Yet to start';
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 hover:border-emerge-blue/40 transition space-y-2">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-emerge-blue">
+                  <span>${escapeHtml(m.date)}</span>
+                  <span>•</span>
+                  <span>${escapeHtml(m.time)}</span>
+                  <button type="button" onclick="cycleMeetingStatus('${m.id}')" title="Click to change status" class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${statusBadge[st]}">
+                    ${escapeHtml(st)}
+                  </button>
+                </div>
+                <h4 class="font-display font-bold text-sm text-emerge-navy mt-1">${escapeHtml(m.title)}</h4>
+                <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(m.agenda)}</p>
+              </div>
+              <button onclick="deleteMeeting('${m.id}')" class="text-slate-400 hover:text-red-500 p-1 transition">
+                <i class="fa-solid fa-xmark text-xs"></i>
+              </button>
             </div>
-            <h4 class="font-display font-bold text-sm text-emerge-navy mt-0.5">${escapeHtml(m.title)}</h4>
-            <p class="text-xs text-slate-600 mt-1">${escapeHtml(m.agenda)}</p>
+            ${m.joinLink ? `
+              <div>
+                <a href="${escapeHtml(m.joinLink)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerge-blue hover:bg-blue-700 text-white text-[11px] font-bold transition">
+                  <i class="fa-solid fa-video"></i>
+                  <span>Join Meeting</span>
+                </a>
+              </div>
+            ` : ''}
           </div>
-          <button onclick="deleteMeeting('${m.id}')" class="text-slate-400 hover:text-red-500 p-1 transition">
-            <i class="fa-solid fa-xmark text-xs"></i>
-          </button>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function handleAddTask(e) {
@@ -1527,6 +1802,7 @@
       persistState();
       input.value = '';
       renderTasks();
+      playSfx('notify');
       showToast('Sprint task added!', 'success');
     }
 
@@ -1537,6 +1813,7 @@
       task.status = order[(order.indexOf(task.status) + 1) % order.length];
       persistState();
       renderTasks();
+      playSfx('click');
     }
 
     function deleteTask(id) {
@@ -1613,11 +1890,22 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      rotateEmergeQuote();
+      toggleSfxInitial();
       document.getElementById('team-scratchpad').value = scratchpad;
       renderNavbarLogo();
       updateAllUI();
+      setTimeout(() => dismissBootScreen(), 2500);
     });
-    // SHARED DATABASE (Supabase). Rules and roles are enforced by supabase.sql.
+
+    function toggleSfxInitial() {
+      const icon = document.getElementById('sfx-icon');
+      const label = document.getElementById('sfx-label');
+      if (icon) icon.className = sfxEnabled ? 'fa-solid fa-volume-high text-emerge-cyan' : 'fa-solid fa-volume-xmark text-slate-400';
+      if (label) label.textContent = sfxEnabled ? 'SFX On' : 'SFX Off';
+    }
+
+    // SHARED DATABASE (Supabase)
     const SB_URL = 'https://vhtreoqgcfnemfygjkix.supabase.co';
     const SB_KEY = 'sb_publishable_vcr6Ekdu0_emGSCuxmnXdA_JO5rQCyS';
     let token = localStorage.getItem('emerge_token');
@@ -1661,8 +1949,6 @@
       }
     }
 
-
-
     async function logoutUser() {
       await queue;
       await rpc('sign_out', { p_token: token }).catch(() => {});
@@ -1674,7 +1960,7 @@
     }
 
     async function approveApplication(id) {
-      try { await rpc('approve', { p_token: token, p_id: id }); await loadCloud(); showToast('Developer approved.', 'success'); }
+      try { await rpc('approve', { p_token: token, p_id: id }); await loadCloud(); playSfx('notify'); showToast('Developer approved.', 'success'); }
       catch (err) { fail(err); }
     }
 
@@ -1689,6 +1975,7 @@
     }
     function toggleLike(id) {
       if (!currentUser) { showToast('Verify your email to upvote devlogs.', 'info'); openAuthModal(); return; }
+      playSfx('click');
       react(id, null);
     }
     function handleAddComment(e) {
@@ -1697,15 +1984,14 @@
       const text = input.value.trim();
       if (!currentUser || !activeReaderPostId || !text) return;
       input.value = '';
+      playSfx('notify');
       react(activeReaderPostId, text);
     }
 
-    // Refresh when the person returns to the page (no live sync)
     document.addEventListener('visibilitychange', () => { if (!document.hidden) loadCloud().catch(fail); });
     window.addEventListener('DOMContentLoaded', () => loadCloud().catch(fail));
 
-
-    // PASSWORD LOGIN, PROFILE AND DEVELOPER RESUME (rules enforced by supabase_update2.sql)
+    // PASSWORD LOGIN, PROFILE AND DEVELOPER RESUME
     let hasPassword = false, pendingType = 'member', pendingAvatar = null;
     const AUTH_STEPS = ['credentials', 'otp', 'password', 'resume'];
     const $ = id => document.getElementById(id);
@@ -1801,6 +2087,7 @@
         await rpc('apply_developer', { p_token: token, p_resume: $('resume-text').value });
         await loadCloud();
         $('resume-text').value = '';
+        playSfx('notify');
         showToast('Application sent. A founder will review it.', 'success');
         finishAuth(true);
       } catch (err) { showMsg('resume-error-msg', err.message); }
@@ -1809,6 +2096,7 @@
       pendingType = 'member';
       showAuthStep('credentials');
       switchTab('team');
+      playSfx('notify');
       if (!quiet) showToast('You are in.', 'success');
     }
 
@@ -1832,6 +2120,7 @@
         await rpc('update_profile', { p_token: token, p_name: $('profile-name').value, p_avatar: pendingAvatar });
         pendingAvatar = null;
         await loadCloud();
+        playSfx('notify');
         showToast('Profile saved.', 'success');
       } catch (err) { fail(err); }
     }
@@ -1853,7 +2142,6 @@
         ? `<img src="${escapeHtml(currentUser.avatar)}" alt="" class="w-full h-full object-cover">` : escapeHtml(currentUser.name.charAt(0).toUpperCase());
     }
     window.addEventListener('DOMContentLoaded', () => setAuthMode('login'));
-
   </script>
 </body>
 </html>
