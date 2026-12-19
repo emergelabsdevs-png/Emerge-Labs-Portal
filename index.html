@@ -484,6 +484,17 @@
             <input id="soc-discord" type="text" maxlength="40" placeholder="Discord username" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
           </div>
         </div>
+        <details class="mt-4 pt-4 border-t border-slate-100">
+          <summary id="cp-title" class="text-sm font-bold text-emerge-navy cursor-pointer">Change password</summary>
+          <form onsubmit="handleChangePassword(event)" class="mt-3 space-y-3 max-w-sm">
+            <label id="cp-current-wrap" class="block text-xs font-bold text-slate-700">Current password
+              <input id="cp-current" type="password" autocomplete="current-password" class="mt-1 w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerge-blue" /></label>
+            <label class="block text-xs font-bold text-slate-700">New password (8+ characters)
+              <input id="cp-new" type="password" minlength="8" maxlength="72" required autocomplete="new-password" class="mt-1 w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerge-blue" /></label>
+            <p id="cp-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 px-3 py-2 rounded-lg"></p>
+            <button type="submit" class="px-5 py-2.5 rounded-xl blue-cta text-white text-xs font-bold">Save new password</button>
+          </form>
+        </details>
       </div>
       <div id="staff-tools">
       <!-- Team Hub Header Banner -->
@@ -565,6 +576,10 @@
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Meeting Title</label>
                 <input id="meeting-title" type="text" required placeholder="e.g., Weekly Shader & Combat Review" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerge-cyan" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Meeting link (Zoom, Google Meet, Teams…)</label>
+                <input id="meeting-link" type="url" placeholder="https://meet.google.com/…" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerge-cyan" />
               </div>
               <div class="grid grid-cols-2 gap-2.5">
                 <div>
@@ -1504,12 +1519,15 @@
 
     function handleAddMeeting(e) {
       e.preventDefault();
+      const rawLink = document.getElementById('meeting-link').value.trim();
+      if (rawLink && !safeUrl(rawLink)) { showToast('The meeting link must start with https://', 'error'); return; }
       meetings.unshift({
         id: 'mt-' + Date.now(),
         title: document.getElementById('meeting-title').value.trim(),
         date: document.getElementById('meeting-date').value,
         time: document.getElementById('meeting-time').value,
         agenda: document.getElementById('meeting-agenda').value.trim(),
+        link: safeUrl(rawLink) || '',
         status: 'yet'
       });
       persistState();
@@ -1525,30 +1543,6 @@
       renderMeetings();
     }
 
-    function renderMeetings() {
-      const list = document.getElementById('meetings-list');
-      if (meetings.length === 0) {
-        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">No meetings scheduled.</p>`;
-        return;
-      }
-
-      list.innerHTML = meetings.map(m => `
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 hover:border-emerge-blue/40 transition flex items-start justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-2 text-xs font-bold text-emerge-blue">
-              <span>${escapeHtml(m.date)}</span>
-              <span>•</span>
-              <span>${escapeHtml(m.time)}</span>
-            </div>
-            <h4 class="font-display font-bold text-sm text-emerge-navy mt-0.5">${escapeHtml(m.title)}</h4>
-            <p class="text-xs text-slate-600 mt-1">${escapeHtml(m.agenda)}</p>
-          </div>
-          <button onclick="deleteMeeting('${m.id}')" class="text-slate-400 hover:text-red-500 p-1 transition">
-            <i class="fa-solid fa-xmark text-xs"></i>
-          </button>
-        </div>
-      `).join('');
-    }
 
     function handleAddTask(e) {
       e.preventDefault();
@@ -1669,7 +1663,14 @@
       if (!res.ok) throw new Error(data?.message || 'Database error');
       return data;
     }
-    const fail = err => showToast(err.message, 'error');
+    let lastFail = { msg: '', at: 0 };
+    const fail = err => {
+      const msg = /Failed to fetch|NetworkError|Load failed/i.test(err.message) ? 'No connection. Check your internet and try again.' : err.message;
+      if (msg === lastFail.msg && Date.now() - lastFail.at < 10000) return;
+      lastFail = { msg, at: Date.now() };
+      showToast(msg, 'error');
+    };
+    const quiet = err => console.warn('Background refresh failed:', err);
     const shared = () => ({ devlogs, meetings, tasks, notes: scratchpad, logo: customLogoData, devtools });
 
     async function loadCloud() {
@@ -1741,9 +1742,9 @@
     }
 
     // Refresh when the person returns to the page (no live sync)
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) loadCloud().catch(fail); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) loadCloud().catch(quiet); });
     let firstLoad = Promise.resolve();
-    window.addEventListener('DOMContentLoaded', () => { firstLoad = loadCloud().catch(fail); });
+    window.addEventListener('DOMContentLoaded', () => { firstLoad = loadCloud().catch(quiet); });
 
 
     // PASSWORD LOGIN, PROFILE AND DEVELOPER RESUME (rules enforced by supabase_update2.sql)
@@ -2154,6 +2155,81 @@
             <p class="text-sm text-slate-700 whitespace-pre-wrap break-words">${escapeHtml(c.text)}</p></div></div>`;
       }).join('') || '<p class="text-sm text-slate-400 italic">No comments yet. Be the first to share feedback.</p>';
     }
+
+
+    // MEETINGS: link button and three stages (not started yet, live, ended)
+    function renderMeetings() {
+      const stage = { yet: ['Not started yet', 'bg-slate-200 text-slate-700'], started: ['Live', 'bg-emerald-100 text-emerald-700'], ended: ['Meeting ended', 'bg-slate-800 text-white'] };
+      const joinLabel = url => { const h = new URL(url).hostname; return /zoom/.test(h) ? 'Join Zoom' : /meet\.google/.test(h) ? 'Join Google Meet' : /teams/.test(h) ? 'Join Teams' : /discord/.test(h) ? 'Join Discord' : 'Join meeting'; };
+      $('meetings-list').innerHTML = meetings.map(m => {
+        const st = m.status || 'yet', link = m.link && safeUrl(m.link);
+        const join = !link || st === 'ended' ? ''
+          : st === 'started' ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 mt-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold"><i class="fa-solid fa-video"></i>${joinLabel(link)}</a>`
+          : `<span class="inline-flex items-center gap-2 mt-2 px-4 py-2 rounded-xl bg-slate-200 text-slate-500 text-xs font-bold"><i class="fa-solid fa-video"></i>${joinLabel(link)} (opens when live)</span>`;
+        return `<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-start justify-between gap-3">
+          <div class="min-w-0"><div class="flex flex-wrap items-center gap-2 text-xs font-bold text-emerge-blue"><span>${escapeHtml(m.date)} • ${escapeHtml(m.time)}</span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full ${stage[st][1]}">${st === 'started' ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>' : ''}${stage[st][0]}</span></div>
+            <h4 class="font-display font-bold text-sm text-emerge-navy mt-0.5">${escapeHtml(m.title)}</h4>
+            <p class="text-xs text-slate-600 mt-1">${escapeHtml(m.agenda)}</p>
+            <div class="flex flex-wrap items-center gap-2">${join}
+            ${st === 'yet' ? `<button onclick="setMeetingStatus('${m.id}','started')" class="mt-2 px-3 py-2 rounded-xl blue-cta text-white text-xs font-bold">Start meeting</button>` : ''}
+            ${st === 'started' ? `<button onclick="setMeetingStatus('${m.id}','ended')" class="mt-2 px-3 py-2 rounded-xl orange-cta text-white text-xs font-bold">End meeting</button>` : ''}</div></div>
+          <button onclick="deleteMeeting('${m.id}')" class="text-slate-400 hover:text-red-500 p-1" aria-label="Delete meeting"><i class="fa-solid fa-xmark text-xs"></i></button>
+        </div>`;
+      }).join('') || '<p class="text-xs text-slate-400 text-center py-4">No meetings scheduled.</p>';
+    }
+
+    // Team Hub tab only appears when logged in
+    const baseUpdate2 = updateAllUI;
+    updateAllUI = () => {
+      baseUpdate2();
+      ['nav-team', 'm-nav-team'].forEach(id => { $(id).style.display = currentUser ? '' : 'none'; });
+    };
+
+
+    // PASSWORD: show/hide eye icons and change password
+    function addEye(input) {
+      const wrap = document.createElement('div');
+      wrap.className = 'relative';
+      input.parentNode.insertBefore(wrap, input); wrap.appendChild(input);
+      input.classList.add('pr-12');
+      const b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('aria-label', 'Show password');
+      b.className = 'absolute right-2 top-1/2 -translate-y-1/2 p-2 text-slate-500 hover:text-emerge-blue';
+      b.innerHTML = '<i class="fa-solid fa-eye"></i>';
+      b.onclick = () => {
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        b.innerHTML = `<i class="fa-solid ${show ? 'fa-eye-slash' : 'fa-eye'}"></i>`;
+        b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      };
+      wrap.appendChild(b);
+    }
+    ['login-password', 'new-password', 'cp-current', 'cp-new'].forEach(id => addEye($(id)));
+
+    async function handleChangePassword(e) {
+      e.preventDefault();
+      const next = $('cp-new').value;
+      try {
+        if (hasPassword) {
+          // Check the current password with the normal login (it also limits wrong guesses)
+          const out = await rpc('login', { p_email: currentUser.email, p_password: $('cp-current').value });
+          if (out.error) { showMsg('cp-error', 'The current password is wrong.'); return; }
+          rpc('sign_out', { p_token: out.token }).catch(() => {});
+        }
+        await rpc('set_password', { p_token: token, p_password: next });
+        $('cp-current').value = ''; $('cp-new').value = ''; $('cp-error').classList.add('hidden');
+        await loadCloud();
+        showToast('Password changed.', 'success');
+      } catch (err) { showMsg('cp-error', err.message); }
+    }
+    const baseUpdate3 = updateAllUI;
+    updateAllUI = () => {
+      baseUpdate3();
+      $('cp-current-wrap').style.display = hasPassword ? '' : 'none';
+      $('cp-current').required = hasPassword;
+      $('cp-title').textContent = hasPassword ? 'Change password' : 'Set a password';
+    };
 
   </script>
 </body>
