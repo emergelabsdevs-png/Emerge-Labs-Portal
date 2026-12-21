@@ -1,0 +1,6 @@
+{
+  "name": "Emerge Labs Studio Portal",
+  "description": "Studio portal, public devlogs, developer onboarding, and layered Team Hub with live meeting scheduling for Emerge Labs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
