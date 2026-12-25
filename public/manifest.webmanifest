@@ -1,0 +1,24 @@
+{
+  "name": "Emerge Labs Portal",
+  "short_name": "Emerge Labs",
+  "description": "Studio portal, public devlogs, developer onboarding, and Team Hub for Emerge Labs.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07101D",
+  "theme_color": "#0B192C",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
